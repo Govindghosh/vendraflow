@@ -21,6 +21,12 @@ from app.models.quotation import (
 )
 from app.models.supplier import RiskLevel, Supplier
 from app.models.user import User, UserRole
+from app.models.workflow import (
+    WorkflowRun,
+    WorkflowRunStatus,
+    WorkflowStep,
+    WorkflowStepStatus,
+)
 
 __all__ = [
     "AIExecutionLog",
@@ -42,4 +48,8 @@ __all__ = [
     "SupplierQuotation",
     "User",
     "UserRole",
+    "WorkflowRun",
+    "WorkflowRunStatus",
+    "WorkflowStep",
+    "WorkflowStepStatus",
 ]

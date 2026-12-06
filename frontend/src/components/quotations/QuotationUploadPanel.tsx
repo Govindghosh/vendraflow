@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { FileUp, Paperclip, ShieldAlert, UploadCloud } from "lucide-react";
+import Link from "next/link";
+import { FileUp, GitBranch, Paperclip, Play, ShieldAlert, UploadCloud } from "lucide-react";
 
 import { Card, ErrorBanner, StatusBadge } from "@/components/ui";
 import { ApiClientError } from "@/lib/api-client";
@@ -12,20 +13,24 @@ import {
   uploadPRSupportingDoc,
 } from "@/lib/api/documents";
 import { listSuppliers } from "@/lib/api/suppliers";
+import { listWorkflows, runWorkflow } from "@/lib/api/workflows";
 import { useAuth } from "@/lib/auth-context";
 import type { PRSupportingAttachment, SupplierQuotation } from "@/types/documents";
 import type { Supplier } from "@/types/supplier";
+import type { WorkflowRun } from "@/types/workflow";
 
 export function QuotationUploadPanel({ prId }: { prId: string }) {
   const { user } = useAuth();
   const [quotations, setQuotations] = useState<SupplierQuotation[]>([]);
   const [attachments, setAttachments] = useState<PRSupportingAttachment[]>([]);
+  const [workflows, setWorkflows] = useState<WorkflowRun[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [quoteFile, setQuoteFile] = useState<File | null>(null);
   const [supportFile, setSupportFile] = useState<File | null>(null);
   const [uploadingQuote, setUploadingQuote] = useState(false);
   const [uploadingSupport, setUploadingSupport] = useState(false);
+  const [startingWorkflow, setStartingWorkflow] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const canUpload = user?.role !== "approver";
@@ -33,14 +38,16 @@ export function QuotationUploadPanel({ prId }: { prId: string }) {
   const loadAll = useCallback(async () => {
     setError(null);
     try {
-      const [qRes, sRes, supRes] = await Promise.all([
+      const [qRes, sRes, supRes, wfRes] = await Promise.all([
         listPRQuotations(prId),
         listPRSupportingDocs(prId),
         listSuppliers({ page_size: 100 }),
+        listWorkflows({ purchase_request_id: prId }),
       ]);
       setQuotations(qRes.data);
       setAttachments(sRes.data);
       setSuppliers(supRes.data);
+      setWorkflows(wfRes.data);
       if (!selectedSupplierId && supRes.data.length > 0) {
         setSelectedSupplierId(supRes.data[0].id);
       }
@@ -89,11 +96,72 @@ export function QuotationUploadPanel({ prId }: { prId: string }) {
     }
   }
 
+  async function handleRunWorkflow() {
+    setStartingWorkflow(true);
+    setError(null);
+    try {
+      await runWorkflow({ purchase_request_id: prId, execute_sync: true });
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Failed to launch AI workflow.");
+    } finally {
+      setStartingWorkflow(false);
+    }
+  }
+
   const supplierLookup = Object.fromEntries(suppliers.map((s) => [s.id, s.name]));
 
   return (
     <div className="space-y-5">
       {error ? <ErrorBanner message={error} onRetry={() => void loadAll()} /> : null}
+
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              AI Multi-Agent Procurement Workflows ({workflows.length})
+            </h2>
+            <p className="text-xs text-slate-500">
+              Runs Document Extraction, Policy RAG Verification, Deterministic Scoring, and Draft PO
+              prep before pausing for Human-in-the-Loop approval.
+            </p>
+          </div>
+          {canUpload && quotations.length > 0 ? (
+            <button
+              type="button"
+              disabled={startingWorkflow}
+              onClick={() => void handleRunWorkflow()}
+              className="inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-3 py-2 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50"
+            >
+              <Play className="h-3.5 w-3.5" />
+              {startingWorkflow ? "Running LangGraph..." : "Run AI Comparison Workflow"}
+            </button>
+          ) : null}
+        </div>
+        {workflows.length > 0 ? (
+          <div className="mt-3 space-y-2">
+            {workflows.map((wf) => (
+              <div
+                key={wf.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <GitBranch className="h-3.5 w-3.5 text-teal-700" />
+                  <span className="font-mono font-medium text-slate-800">{wf.thread_id}</span>
+                  <StatusBadge label={wf.status} tone="accent" />
+                  <span className="text-slate-500">Stage: {wf.current_stage}</span>
+                </div>
+                <Link
+                  href={`/workflows/${wf.id}`}
+                  className="font-medium text-teal-700 hover:underline"
+                >
+                  Inspect / HITL Review -&gt;
+                </Link>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </Card>
 
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

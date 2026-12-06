@@ -1,25 +1,20 @@
 # Registry: M5 - Deterministic Engine, AI Tools & LangGraph Workflow
 
-**Last verified:** 2026-12-06 / Pre-init Blueprint
+**Last verified:** 2026-12-06 / M5 verified (`pytest` 18/18, `ruff` 0 errors, `next build` pass)
 
-## 1. Database Models (`[PLANNED]`)
-- `workflow_runs` (`backend/app/models/workflow.py`): `id`, `organization_id`, `purchase_request_id`, `thread_id`, `initiated_by`, `status` (`pending|running|paused_hitl|completed|failed|rejected`), `current_stage`, `weights_config` (JSONB), `final_recommendation_json` (JSONB), `draft_po_payload` (JSONB), `error_message`, `started_at`, `completed_at`, `created_at`.
-- `workflow_steps` (`backend/app/models/workflow.py`): `id`, `organization_id`, `workflow_run_id`, `stage_name`, `stage_order`, `status` (`pending|running|completed|failed|skipped`), `attempt_count`, `input_summary_json`, `output_json`, `error_message`, `started_at`, `completed_at`.
-- LangGraph checkpoint tables managed by `PostgresSaver`.
+## 1. Database Models (`[VERIFIED]`)
+- `WorkflowRun` (`workflow_runs`), `WorkflowStep` (`workflow_steps`), `WorkflowRunStatus`, `WorkflowStepStatus` in [workflow.py](file:///D:/DC-STUDIO/vendraflow/backend/app/models/workflow.py).
+- Migration: [0006_m5_workflows.py](file:///D:/DC-STUDIO/vendraflow/backend/alembic/versions/0006_m5_workflows.py).
 
-## 2. Pure Engine, Tools & Agents (`[PLANNED]`)
-- `backend/app/services/pricing_engine.py`: Pure `Decimal` line math, tax, shipping, discount, budget variance, savings, and 5-criteria configurable weighted supplier scorer.
-- `backend/app/ai/tools.py`:
-  1. `lookup_authorized_suppliers`
-  2. `search_procurement_policies`
-  3. `prepare_draft_purchase_order` (returns unpersisted draft payload requiring HITL confirmation)
-- `backend/app/ai/graph.py`: LangGraph StateGraph coordinating:
-  - Stage 1: `DocumentExtractionAgent`
-  - Stage 2A & 2B (parallel): `SupplierComparisonAgent` & `PolicyVerificationAgent`
-  - Stage 3: `DeterministicScoringAndDraftPrep`
-  - Stage 4: `HITLApprovalGate` (`interrupt()`)
-- `backend/app/services/workflow_service.py`: Async background runner, simulated stage failure hook (for testing/demo recovery), and `resume_workflow` skipping completed stages.
+## 2. Deterministic Engine, Guarded Tools & LangGraph (`[VERIFIED]`)
+- [pricing_engine.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/pricing_engine.py): `compute_quotation_financials`, `score_and_rank_quotations`, `ScoringWeightsConfig`.
+- [tool_guard.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/tool_guard.py) & [tools.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/tools.py): `get_authorized_suppliers`, `search_procurement_policies`, `prepare_draft_po`, `commit_purchase_order` (human confirmation gate).
+- [policy_agent.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/agents/policy_agent.py) & [comparison_agent.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/agents/comparison_agent.py).
+- [graph.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/graph.py): Parallel LangGraph StateGraph (`document_extraction` -> parallel `policy_verification` + `supplier_comparison` -> `deterministic_scoring_and_draft` -> `hitl_approval` `interrupt()`), `PostgresSaver` / `MemorySaver` checkpointer.
+- [workflow_repo.py](file:///D:/DC-STUDIO/vendraflow/backend/app/repositories/workflow_repo.py) & [workflow_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/workflow_service.py): Async execution, stage-level resume without re-running completed stages, weight recalculation.
 
-## 3. Routes & UI (`[PLANNED]`)
-- `POST /api/v1/workflows/run`, `GET /api/v1/workflows`, `GET /api/v1/workflows/{id}`, `POST /api/v1/workflows/{id}/resume`, `POST /api/v1/workflows/{id}/recalculate` (weight sliders).
-- UI in `/workflows` and `/workflows/[id]` (plus trigger from `/purchase-requests/[id]`).
+## 3. Controllers & Routes (`[VERIFIED]`)
+- [workflows.py](file:///D:/DC-STUDIO/vendraflow/backend/app/api/v1/workflows.py): `GET /workflows`, `POST /workflows/run`, `GET /workflows/{workflow_id}`, `POST /workflows/{workflow_id}/resume`, `POST /workflows/{workflow_id}/recalculate`.
+
+## 4. Client API & Frontend Hook (`[VERIFIED]`)
+- [types/workflow.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/types/workflow.ts), [lib/api/workflows.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/lib/api/workflows.ts), and workflow launcher inside [QuotationUploadPanel.tsx](file:///D:/DC-STUDIO/vendraflow/frontend/src/components/quotations/QuotationUploadPanel.tsx).

@@ -8,6 +8,7 @@ from app.api.v1.purchase_requests import router as purchase_requests_router
 from app.api.v1.quotations import router as quotations_router
 from app.api.v1.suppliers import router as suppliers_router
 from app.api.v1.users import router as users_router
+from app.api.v1.workflows import router as workflows_router
 
 api_router = APIRouter()
 api_router.include_router(health_router)
@@ -18,3 +19,4 @@ api_router.include_router(suppliers_router)
 api_router.include_router(purchase_requests_router)
 api_router.include_router(quotations_router)
 api_router.include_router(kb_router)
+api_router.include_router(workflows_router)
