@@ -1,0 +1,41 @@
+flowchart LR
+    UI["Next.js 15 App Router UI (TypeScript + Tailwind)"]
+    API["FastAPI REST API (/api/v1/*)"]
+    AUTH["JWT Auth + 5-Role RBAC + Tenant Guard (organization_id)"]
+    SANITIZER["4-Layer Prompt-Injection Defense (Untrusted XML + Scanner + Strict Schema)"]
+    ORCH["LangGraph Persistent Workflow (PostgresSaver + workflow_runs/steps)"]
+    A1["Agent 1: Document Extraction (Zero Tools)"]
+    A2["Agent 2A: Policy Verification (Parallel)"]
+    A3["Agent 2B: Supplier Comparison (Parallel)"]
+    TOOLS["3 Permission-Checked Tools (Suppliers, Policy RAG, Draft PO)"]
+    MATH["Deterministic Decimal Pricing & Weighted Scorer"]
+    RAG["Hybrid RRF Retrieval (pgvector Cosine + Postgres tsvector)"]
+    HITL["HITL Gate: LangGraph interrupt() (Edit, Approve, Reject)"]
+    RESUME["Failed-Stage Resume (Skip Completed Steps)"]
+    PO["Immutable Purchase Order Snapshot"]
+    OBS["Redacted AI Observability (ai_execution_logs)"]
+    DB[("PostgreSQL 16 + pgvector")]
+
+    UI -->|Typed Fetch + JWT| API
+    API --> AUTH
+    AUTH --> SANITIZER
+    AUTH --> ORCH
+    SANITIZER --> A1
+    ORCH --> A1
+    A1 --> A2
+    A1 --> A3
+    A2 --> TOOLS
+    A3 --> TOOLS
+    TOOLS --> RAG
+    TOOLS --> MATH
+    RAG -->|WHERE organization_id = $1| DB
+    A2 --> HITL
+    A3 --> HITL
+    MATH --> HITL
+    ORCH <-->|Checkpoints & Step State| DB
+    ORCH --> RESUME
+    RESUME --> ORCH
+    HITL -->|Approver Sign-Off| PO
+    PO --> DB
+    ORCH --> OBS
+    OBS --> DB
