@@ -1,15 +1,16 @@
 # VendraFlow - Persistent Memory (Active Brain)
 
 ## Resume Point
-- **Current Task & Status:** `M0` (`C0.1` + `C0.2` + `C0.3`) COMPLETE and verified (`pytest` 7/7 passed, `ruff` 0 errors, Next.js `tsc --noEmit` & `next build` passed). Ready to commit/push `M0` and start `M1` (`Auth & 5-Role RBAC` + immediate 3-org/21-user demo seed).
+- **Current Task & Status:** `M0` and `M1` (+ Demo 3-org/21-user Seeder `SEED-1`) COMPLETE, verified (`pytest` 10/10 passed, `ruff` 0 errors, Next.js `tsc --noEmit` & `next build` passed on 7 routes), and pushed to `origin main`. Ready to begin `M2` (Suppliers) and `M3` (Purchase Requests).
 - **Layers Completed:**
   - `docx/` Active Brain (66 files)
-  - `M0` (`MC0.1.1`..`MC0.3.2`): `.gitignore`, `.env.example`, `docker-compose.yml`, `backend/app/main.py`, `core/*`, `db/*`, `models/ai_log.py`, `repositories/base.py`, `ai/gateway.py`, `ai/pricing.py`, `services/ai_log_service.py`, `api/v1/health.py`, `alembic/versions/0001_m0_foundation.py`, `frontend/` Next.js skeleton + `AppShell` + `api-client.ts`.
+  - `M0` (`MC0.1.1`..`MC0.3.2`): Infra, DB base, `TenantRepository`, `LLMGateway` (`gemini`+`mock`), `ai_execution_logs`, Next.js `AppShell` + `api-client.ts`
+  - `M1` (`MC1.1.1`..`MC1.3.2` + `SEED-1`): `organizations`, `users`, bcrypt + JWT auth, 5-role RBAC `deps.py`, `/auth/*`, `/organizations/*`, `/users/*`, `demo_users.py` seeder, `/login` Demo Role Switcher, `/settings/team`, `/dashboard` landing shell.
 - **Layers Remaining:**
-  - `M1` + Demo Users Seed, `M2`, `M3`, `M4`, `M5` + Full Synthetic Seeder, `M6`, `M7`, `M8`.
-- **Broken Build / Test State:** None on host Python/Node checks. Note: Docker Desktop and local PostgreSQL are NOT installed on this Windows host, so `docker compose up` and live `pgvector` execution cannot run on this machine until Docker Desktop is installed; unit/integration tests use SQLAlchemy SQLite test harness + `AI_PROVIDER=mock`, and Docker/Alembic configs are kept strictly Postgres+pgvector compliant.
+  - `M2` (Suppliers), `M3` (Purchase Requests), `M4` (Quotation Extraction + Hybrid RAG), `M5` (Deterministic Engine + Tools + LangGraph), `Full Synthetic Seeder`, `M6` (HITL + POs), `M7` (Dashboard + Observability), `M8` (Suite, 17 Evals, CI, README, Demo).
+- **Broken Build / Test State:** None in code checks. Note: Docker Desktop / local Postgres is not installed on this Windows host, so `docker compose up` and live `pgvector` runs require a host with Docker Desktop (or installing Docker Desktop).
 - **Decisions Pending User Input:** None.
-- **Next Concrete Action:** Initialize Git (`main` -> `origin`), commit & push `M0`, then build `M1` (`organizations`, `users`, JWT auth, 5-role RBAC, `/login` with Demo Role Switcher, `/settings/team`, and demo seed CLI).
+- **Next Concrete Action:** Build `M2` (`suppliers` model, migration `0003`, search/filter/compare API, `/suppliers` & `/suppliers/[id]` UI) and `M3` (`purchase_requests`, `pr_line_items`, `pr_status_history`, state machine, `/purchase-requests` & `/[id]` UI).
 
 ---
 

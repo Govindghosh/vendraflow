@@ -8,7 +8,7 @@ This master index links to per-module traceability registries in `docx/registry/
 | Module ID | Module Name | Registry File | Spec Folder | Status |
 |---|---|---|---|---|
 | `M0` | Foundation, Infra, DB Core & AI Gateway | [M0-foundation-infra.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M0-foundation-infra.md) | `docx/specs/M0-foundation-infra/` | `[VERIFIED]` |
-| `M1` | Multi-Tenant Auth & 5-Role RBAC | [M1-auth-tenancy-rbac.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M1-auth-tenancy-rbac.md) | `docx/specs/M1-auth-tenancy-rbac/` | `[PLANNED]` |
+| `M1` | Multi-Tenant Auth & 5-Role RBAC | [M1-auth-tenancy-rbac.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M1-auth-tenancy-rbac.md) | `docx/specs/M1-auth-tenancy-rbac/` | `[VERIFIED]` |
 | `M2` | Supplier Management & Performance | [M2-suppliers.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M2-suppliers.md) | `docx/specs/M2-suppliers/` | `[PLANNED]` |
 | `M3` | Purchase Request Lifecycle | [M3-purchase-requests.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M3-purchase-requests.md) | `docx/specs/M3-purchase-requests/` | `[PLANNED]` |
 | `M4` | AI Document Processing & Knowledge Base RAG | [M4-documents-and-rag.md](file:///D:/DC-STUDIO/vendraflow/docx/registry/M4-documents-and-rag.md) | `docx/specs/M4-documents-and-rag/` | `[PLANNED]` |

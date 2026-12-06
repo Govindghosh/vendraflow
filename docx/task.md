@@ -38,15 +38,15 @@
 
 ## Phase 2 - M1: Multi-Tenant Auth, 5-Role RBAC & Demo Users Seed
 - **C1.1 Organizations, Users & JWT Auth**
-  - [ ] `MC1.1.1` `organizations` & `users` DB models + 5-role enum + bcrypt security -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.1-orgs-users-schema-auth/MC1.1.1-organizations-users-models.md)
-  - [ ] `MC1.1.2` Auth service, DTOs, routes (`/login`, `/refresh`, `/me`, `/logout`) + client auth -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.1-orgs-users-schema-auth/MC1.1.2-jwt-login-refresh-me-endpoints.md)
+  - [x] `MC1.1.1` `organizations` & `users` DB models + 5-role enum + bcrypt security -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.1-orgs-users-schema-auth/MC1.1.1-organizations-users-models.md)
+  - [x] `MC1.1.2` Auth service, DTOs, routes (`/login`, `/refresh`, `/me`, `/logout`) + client auth -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.1-orgs-users-schema-auth/MC1.1.2-jwt-login-refresh-me-endpoints.md)
 - **C1.2 RBAC Middleware & Admin CRUD**
-  - [ ] `MC1.2.1` `require_roles` + `get_current_tenant` strict JWT org lock -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.2-rbac-middleware-admin-crud/MC1.2.1-rbac-dependency-matrix.md)
-  - [ ] `MC1.2.2` Organizations & Users management endpoints + client API -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.2-rbac-middleware-admin-crud/MC1.2.2-org-user-management-api.md)
+  - [x] `MC1.2.1` `require_roles` + `get_current_tenant` strict JWT org lock -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.2-rbac-middleware-admin-crud/MC1.2.1-rbac-dependency-matrix.md)
+  - [x] `MC1.2.2` Organizations & Users management endpoints + client API -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.2-rbac-middleware-admin-crud/MC1.2.2-org-user-management-api.md)
 - **C1.3 Auth & Admin UI + Demo Orgs/Users Seed (Pulled Forward)**
-  - [ ] `MC1.3.1` `/login` page + Quick Demo Role Switcher + route guard -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.3-auth-ui-role-switcher/MC1.3.1-login-page-demo-role-switcher.md)
-  - [ ] `MC1.3.2` `/settings/team` Org & Team admin UI -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.3-auth-ui-role-switcher/MC1.3.2-org-users-admin-page.md)
-  - [ ] `SEED-1` Seed 3 orgs + 21 users across all 5 roles immediately after M1 for live auth/UI testing
+  - [x] `MC1.3.1` `/login` page + Quick Demo Role Switcher + route guard -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.3-auth-ui-role-switcher/MC1.3.1-login-page-demo-role-switcher.md)
+  - [x] `MC1.3.2` `/settings/team` Org & Team admin UI -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M1-auth-tenancy-rbac/C1.3-auth-ui-role-switcher/MC1.3.2-org-users-admin-page.md)
+  - [x] `SEED-1` Seed 3 orgs + 21 users across all 5 roles immediately after M1 for live auth/UI testing
 
 ---
 
