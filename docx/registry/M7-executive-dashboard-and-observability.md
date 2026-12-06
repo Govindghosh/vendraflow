@@ -1,16 +1,12 @@
 # Registry: M7 - Executive Dashboard & AI Observability
 
-**Last verified:** 2026-12-06 / Pre-init Blueprint
+**Last verified:** 2026-12-06 / M7 verified (`pytest` 21/21, `ruff` 0 errors, `next build` pass)
 
-## 1. Backend Services & Routes (`[PLANNED]`)
-- `backend/app/services/dashboard_service.py`: Aggregates tenant-isolated (or Super Admin scoped) KPIs:
-  - `total_purchase_requests`, `active_suppliers`, `pending_approvals`, `approved_purchase_orders`
-  - `total_procurement_expenses`, `estimated_savings`
-  - `total_ai_requests`, `total_tokens`, `estimated_ai_cost_usd`, `avg_processing_latency_ms`, `failed_ai_requests`
-  - Status breakdown & spend/savings series.
-- `backend/app/services/observability_service.py`: Queries `ai_execution_logs` with filters (agent, model, status, injection_flagged) ensuring zero sensitive document content exposure.
-- Routes: `GET /api/v1/dashboard/summary`, `GET /api/v1/observability/logs`.
+## 1. Backend Services & Routes (`[VERIFIED]`)
+- [dashboard_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/dashboard_service.py): `get_dashboard_summary` (all 10 tenant-scoped KPIs + PR status breakdown + pending HITL queue).
+- [observability_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/observability_service.py): `list_observability_logs` (filtered trace telemetry + cost/token/fallback/injection aggregates without exposing raw document content).
+- [dashboard_obs.py](file:///D:/DC-STUDIO/vendraflow/backend/app/schemas/dashboard_obs.py), [dashboard.py](file:///D:/DC-STUDIO/vendraflow/backend/app/api/v1/dashboard.py) (`GET /dashboard/summary`), [observability.py](file:///D:/DC-STUDIO/vendraflow/backend/app/api/v1/observability.py) (`GET /observability/logs`).
 
-## 2. Client API & Frontend UI (`[PLANNED]`)
-- `frontend/src/lib/api/dashboard.ts`, `frontend/src/lib/api/observability.ts`
-- Pages: `/dashboard` (KPI bento grid, charts, pending HITL queue), `/observability` (AI trace table, token/cost/latency breakdown, fallback & injection flags).
+## 2. Client API & Frontend UI (`[VERIFIED]`)
+- [types/dashboard-obs.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/types/dashboard-obs.ts), [lib/api/dashboard.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/lib/api/dashboard.ts).
+- Pages: [dashboard/page.tsx](file:///D:/DC-STUDIO/vendraflow/frontend/src/app/dashboard/page.tsx), [observability/page.tsx](file:///D:/DC-STUDIO/vendraflow/frontend/src/app/observability/page.tsx).

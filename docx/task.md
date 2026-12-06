@@ -93,9 +93,9 @@
   - [x] `MC6.2.1` `purchase_orders` & `po_line_items` + immutable snapshot finalization service -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M6-hitl-and-purchase-orders/C6.2-immutable-purchase-orders/MC6.2.1-po-models-and-generation-service.md)
   - [x] `MC6.2.2` `/purchase-orders` & `/purchase-orders/[id]` printable snapshot UI -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M6-hitl-and-purchase-orders/C6.2-immutable-purchase-orders/MC6.2.2-po-directory-and-printable-detail-ui.md)
 - **C7.1 & C7.2 Executive Dashboard & AI Observability**
-  - [ ] `MC7.1.1` `/dashboard/summary` & `/observability/logs` aggregation APIs -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.1-dashboard-and-ai-metrics-api/MC7.1.1-executive-metrics-aggregation-service.md)
-  - [ ] `MC7.2.1` `/dashboard` Executive KPI & chart page -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.2-dashboard-and-observability-ui/MC7.2.1-executive-dashboard-page.md)
-  - [ ] `MC7.2.2` `/observability` AI trace, token/cost/latency & security audit page -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.2-dashboard-and-observability-ui/MC7.2.2-ai-observability-inspector-page.md)
+  - [x] `MC7.1.1` `/dashboard/summary` & `/observability/logs` aggregation APIs -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.1-dashboard-and-ai-metrics-api/MC7.1.1-executive-metrics-aggregation-service.md)
+  - [x] `MC7.2.1` `/dashboard` Executive KPI & chart page -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.2-dashboard-and-observability-ui/MC7.2.1-executive-dashboard-page.md)
+  - [x] `MC7.2.2` `/observability` AI trace, token/cost/latency & security audit page -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M7-executive-dashboard-and-observability/C7.2-dashboard-and-observability-ui/MC7.2.2-ai-observability-inspector-page.md)
 
 ---
 
