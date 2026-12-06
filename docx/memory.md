@@ -1,16 +1,16 @@
 # VendraFlow - Persistent Memory (Active Brain)
 
 ## Resume Point
-- **Current Task & Status:** `M0` and `M1` (+ Demo 3-org/21-user Seeder `SEED-1`) COMPLETE, verified (`pytest` 10/10 passed, `ruff` 0 errors, Next.js `tsc --noEmit` & `next build` passed on 7 routes), and pushed to `origin main`. Ready to begin `M2` (Suppliers) and `M3` (Purchase Requests).
+- **Current Task & Status:** `M0`, `M1` (+ 3-org/21-user demo seed), `M2` (Suppliers), and `M3` (Purchase Requests) COMPLETE (`pytest` 12/12 passed, `ruff` 0 errors, Next.js build verifying). Ready to push `M3` and boot Docker Postgres/pgvector for `M4` (Document Parsing, Prompt-Injection Guard & Hybrid RAG) and `M5` (Deterministic Engine, Tools & LangGraph).
 - **Layers Completed:**
-  - `docx/` Active Brain (66 files)
-  - `M0` (`MC0.1.1`..`MC0.3.2`): Infra, DB base, `TenantRepository`, `LLMGateway` (`gemini`+`mock`), `ai_execution_logs`, Next.js `AppShell` + `api-client.ts`
-  - `M1` (`MC1.1.1`..`MC1.3.2` + `SEED-1`): `organizations`, `users`, bcrypt + JWT auth, 5-role RBAC `deps.py`, `/auth/*`, `/organizations/*`, `/users/*`, `demo_users.py` seeder, `/login` Demo Role Switcher, `/settings/team`, `/dashboard` landing shell.
+  - `M0`, `M1` + `SEED-1`, separated `.env.example` files (`backend/`, `frontend/`, root)
+  - `M2`: `suppliers` model, migration `0003`, `SupplierRepository`, search/filter/compare API, `/suppliers` & `/suppliers/[id]` UI
+  - `M3`: `purchase_requests`, `pr_line_items`, `pr_status_history`, migration `0004`, `PurchaseRequestRepository`, validated state machine & routes, `/purchase-requests`, `/new`, `/[id]` UI
 - **Layers Remaining:**
-  - `M2` (Suppliers), `M3` (Purchase Requests), `M4` (Quotation Extraction + Hybrid RAG), `M5` (Deterministic Engine + Tools + LangGraph), `Full Synthetic Seeder`, `M6` (HITL + POs), `M7` (Dashboard + Observability), `M8` (Suite, 17 Evals, CI, README, Demo).
-- **Broken Build / Test State:** None in code checks. Note: Docker Desktop / local Postgres is not installed on this Windows host, so `docker compose up` and live `pgvector` runs require a host with Docker Desktop (or installing Docker Desktop).
+  - `M4` (Quotation Extraction + Hybrid RAG), `M5` (Deterministic Engine + Tools + LangGraph), `Full Synthetic Seeder`, `M6` (HITL + POs), `M7` (Dashboard + Observability), `M8` (Suite, 17 Evals, CI, README, local-path cleanup in `docx/`, Demo).
+- **Broken Build / Test State:** None on Python/Node checks. Awaiting Docker Desktop boot on host to run live `docker compose up --build` against `pgvector/pg16` before `M4`.
 - **Decisions Pending User Input:** None.
-- **Next Concrete Action:** Build `M2` (`suppliers` model, migration `0003`, search/filter/compare API, `/suppliers` & `/suppliers/[id]` UI) and `M3` (`purchase_requests`, `pr_line_items`, `pr_status_history`, state machine, `/purchase-requests` & `/[id]` UI).
+- **Next Concrete Action:** Push `M3` to `origin main`, verify live Docker `pgvector/pg16` if Docker Desktop is ready, then execute `M4` (`C4.1` & `C4.2`) and `M5` (`C5.1`..`C5.3`).
 
 ---
 

@@ -57,10 +57,10 @@
   - [x] `MC2.2.1` `/suppliers` directory page + search/filters + add/edit modal -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M2-suppliers/C2.2-supplier-ui-directory-detail/MC2.2.1-suppliers-directory-page.md)
   - [x] `MC2.2.2` `/suppliers/[id]` profile page + side-by-side comparison drawer -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M2-suppliers/C2.2-supplier-ui-directory-detail/MC2.2.2-supplier-profile-comparison-drawer.md)
 - **C3.1 & C3.2 Purchase Request Lifecycle**
-  - [ ] `MC3.1.1` `purchase_requests`, `pr_line_items`, `pr_status_history` models -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.1-pr-schema-state-machine/MC3.1.1-pr-and-line-items-models.md)
-  - [ ] `MC3.1.2` PR state machine service, RBAC routes & client API -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.1-pr-schema-state-machine/MC3.1.2-pr-crud-state-transitions.md)
-  - [ ] `MC3.2.1` `/purchase-requests` list + `/purchase-requests/new` multi-item builder -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.2-pr-ui-list-create-detail/MC3.2.1-pr-list-and-create-form.md)
-  - [ ] `MC3.2.2` `/purchase-requests/[id]` lifecycle workspace hub -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.2-pr-ui-list-create-detail/MC3.2.2-pr-detail-lifecycle-page.md)
+  - [x] `MC3.1.1` `purchase_requests`, `pr_line_items`, `pr_status_history` models -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.1-pr-schema-state-machine/MC3.1.1-pr-and-line-items-models.md)
+  - [x] `MC3.1.2` PR state machine service, RBAC routes & client API -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.1-pr-schema-state-machine/MC3.1.2-pr-crud-state-transitions.md)
+  - [x] `MC3.2.1` `/purchase-requests` list + `/purchase-requests/new` multi-item builder -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.2-pr-ui-list-create-detail/MC3.2.1-pr-list-and-create-form.md)
+  - [x] `MC3.2.2` `/purchase-requests/[id]` lifecycle workspace hub -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M3-purchase-requests/C3.2-pr-ui-list-create-detail/MC3.2.2-pr-detail-lifecycle-page.md)
 
 ---
 
