@@ -41,20 +41,46 @@ def test_cross_tenant_isolation_and_rbac_matrix(client, db_session):
     seed_demo_orgs_and_users(db_session)
 
     apex_admin = _login(client, "admin@apex.demo").json()["data"]
-    nova_admin = _login(client, "admin@nova.demo").json()["data"]
+    apex_manager = _login(client, "manager@apex.demo").json()["data"]
     apex_employee = _login(client, "employee@apex.demo").json()["data"]
+    apex_approver = _login(client, "approver@apex.demo").json()["data"]
+    nova_admin = _login(client, "admin@nova.demo").json()["data"]
     super_admin = _login(client, "superadmin@vendraflow.demo").json()["data"]
+    nova_org_id = nova_admin["user"]["organization_id"]
 
-    # Non-super-admin cannot spoof X-Organization-Id header
-    spoof_res = client.get(
-        "/api/v1/users",
-        headers={
-            "Authorization": f"Bearer {apex_admin['access_token']}",
-            "X-Organization-Id": nova_admin["user"]["organization_id"],
-        },
-    )
-    assert spoof_res.status_code == 403
-    assert spoof_res.json()["error"]["code"] == "TENANT_ISOLATION_VIOLATION"
+    # Non-super-admin roles spoofing X-Organization-Id header must all be rejected (403)
+    for actor in (apex_admin, apex_manager):
+        spoof_res = client.get(
+            "/api/v1/users",
+            headers={
+                "Authorization": f"Bearer {actor['access_token']}",
+                "X-Organization-Id": nova_org_id,
+            },
+        )
+        assert spoof_res.status_code == 403
+        assert spoof_res.json()["error"]["code"] == "TENANT_ISOLATION_VIOLATION"
+
+    # Employee & Approver cannot even view /users (403 RBAC) and stay org-locked on /organizations
+    for restricted in (apex_employee, apex_approver):
+        emp_users = client.get(
+            "/api/v1/users",
+            headers={
+                "Authorization": f"Bearer {restricted['access_token']}",
+                "X-Organization-Id": nova_org_id,
+            },
+        )
+        assert emp_users.status_code == 403
+
+        orgs_view = client.get(
+            "/api/v1/organizations",
+            headers={
+                "Authorization": f"Bearer {restricted['access_token']}",
+                "X-Organization-Id": nova_org_id,
+            },
+        )
+        assert orgs_view.status_code == 200
+        assert len(orgs_view.json()["data"]) == 1
+        assert orgs_view.json()["data"][0]["id"] == restricted["user"]["organization_id"]
 
     # Org Admin sees only users in own org
     apex_users = client.get(
@@ -65,14 +91,7 @@ def test_cross_tenant_isolation_and_rbac_matrix(client, db_session):
         u["organization_id"] == apex_admin["user"]["organization_id"] for u in apex_users
     )
 
-    # Employee cannot list or create users
-    emp_list = client.get(
-        "/api/v1/users",
-        headers={"Authorization": f"Bearer {apex_employee['access_token']}"},
-    )
-    assert emp_list.status_code == 403
-
-    # Org Admin cannot elevate a user to super_admin
+    # Org Admin cannot elevate a user to super_admin or create inside another org
     elevate_res = client.post(
         "/api/v1/users",
         headers={"Authorization": f"Bearer {apex_admin['access_token']}"},
@@ -86,6 +105,20 @@ def test_cross_tenant_isolation_and_rbac_matrix(client, db_session):
     )
     assert elevate_res.status_code == 403
 
+    cross_create_res = client.post(
+        "/api/v1/users",
+        headers={"Authorization": f"Bearer {apex_admin['access_token']}"},
+        json={
+            "organization_id": nova_org_id,
+            "email": "cross@nova.demo",
+            "full_name": "Cross Tenant",
+            "password": "StrongPassword123",
+            "role": "employee",
+            "department": "IT",
+        },
+    )
+    assert cross_create_res.status_code == 403
+
     # Super Admin can list all organizations and scope via header
     orgs = client.get(
         "/api/v1/organizations",
@@ -97,10 +130,8 @@ def test_cross_tenant_isolation_and_rbac_matrix(client, db_session):
         "/api/v1/users",
         headers={
             "Authorization": f"Bearer {super_admin['access_token']}",
-            "X-Organization-Id": nova_admin["user"]["organization_id"],
+            "X-Organization-Id": nova_org_id,
         },
     ).json()["data"]
     assert len(nova_scoped) == 7
-    assert all(
-        u["organization_id"] == nova_admin["user"]["organization_id"] for u in nova_scoped
-    )
+    assert all(u["organization_id"] == nova_org_id for u in nova_scoped)
