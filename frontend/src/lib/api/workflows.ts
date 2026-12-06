@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import type { HITLDecisionResponse } from "@/types/hitl-po";
 import type { WorkflowRun, WorkflowRunDetail } from "@/types/workflow";
 
 export async function listWorkflows(filters: {
@@ -52,5 +53,29 @@ export async function recalculateWorkflowWeights(
   return apiFetch<WorkflowRunDetail>(`/workflows/${workflowId}/recalculate`, {
     method: "POST",
     body: JSON.stringify(weights),
+  });
+}
+
+export async function submitHitlDecision(
+  workflowId: string,
+  payload: {
+    decision: "approved" | "rejected" | "corrected";
+    selected_quotation_id?: string;
+    comments: string;
+    approve_after_correction?: boolean;
+    corrections?: {
+      delivery_lead_days?: number;
+      payment_terms?: string;
+      line_updates?: Array<{
+        product_name?: string;
+        unit_price?: number;
+        tax_rate_percent?: number;
+      }>;
+    };
+  }
+) {
+  return apiFetch<HITLDecisionResponse>(`/workflows/${workflowId}/hitl-decision`, {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

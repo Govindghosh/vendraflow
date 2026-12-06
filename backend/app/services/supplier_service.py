@@ -88,6 +88,11 @@ def get_supplier_detail(
     supplier_id: UUID,
     allow_cross_tenant: bool = False,
 ) -> SupplierDetailDTO:
+    from sqlalchemy import select
+
+    from app.models.purchase_order import PurchaseOrder
+    from app.models.quotation import SupplierQuotation
+
     repo = SupplierRepository(db)
     supplier = repo.get_by_id(
         organization_id, supplier_id, allow_cross_tenant=allow_cross_tenant
@@ -95,7 +100,53 @@ def get_supplier_detail(
     if supplier is None:
         raise NotFoundError("Supplier not found.")
 
-    history = SupplierHistorySummaryDTO()
+    q_stmt = (
+        select(SupplierQuotation)
+        .where(
+            SupplierQuotation.organization_id == supplier.organization_id,
+            SupplierQuotation.supplier_id == supplier.id,
+        )
+        .order_by(SupplierQuotation.created_at.desc())
+        .limit(10)
+    )
+    quotes = list(db.execute(q_stmt).scalars().all())
+
+    po_stmt = (
+        select(PurchaseOrder)
+        .where(
+            PurchaseOrder.organization_id == supplier.organization_id,
+            PurchaseOrder.supplier_id == supplier.id,
+        )
+        .order_by(PurchaseOrder.issued_at.desc())
+        .limit(10)
+    )
+    pos = list(db.execute(po_stmt).scalars().all())
+    total_spend = sum((Decimal(str(p.grand_total)) for p in pos), Decimal("0.00"))
+
+    history = SupplierHistorySummaryDTO(
+        total_quotations=len(quotes),
+        total_purchase_orders=len(pos),
+        total_spend=total_spend.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+        recent_quotations=[
+            {
+                "id": str(q.id),
+                "file_name": q.file_name,
+                "grand_total": (q.deterministic_totals or {}).get("grand_total", "0.00"),
+                "created_at": q.created_at.isoformat(),
+            }
+            for q in quotes[:5]
+        ],
+        recent_purchase_orders=[
+            {
+                "id": str(p.id),
+                "po_number": p.po_number,
+                "grand_total": str(p.grand_total),
+                "status": p.status.value,
+                "issued_at": p.issued_at.isoformat(),
+            }
+            for p in pos[:5]
+        ],
+    )
     return SupplierDetailDTO(
         supplier=SupplierDTO.model_validate(supplier),
         history=history,

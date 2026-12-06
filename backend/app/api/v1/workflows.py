@@ -14,12 +14,19 @@ from app.core.logging import request_id_ctx
 from app.db.session import get_db
 from app.models.user import User, UserRole
 from app.repositories.workflow_repo import WorkflowRepository
+from app.schemas.hitl_po import (
+    HITLDecisionRequest,
+    HITLDecisionResponseDTO,
+    HITLReviewDTO,
+    PurchaseOrderDTO,
+)
 from app.schemas.workflow import (
     ScoringWeightsInput,
     WorkflowRunDetailDTO,
     WorkflowRunDTO,
     WorkflowRunRequest,
 )
+from app.services.hitl_service import submit_hitl_decision
 from app.services.workflow_service import (
     create_and_start_workflow,
     recalculate_workflow_weights,
@@ -161,5 +168,38 @@ def post_recalculate_weights(
     )
     return {
         "data": WorkflowRunDetailDTO.model_validate(run).model_dump(mode="json"),
+        "meta": {"request_id": request_id_ctx.get()},
+    }
+
+
+@router.post("/{workflow_id}/hitl-decision")
+def post_hitl_decision(
+    workflow_id: UUID,
+    payload: HITLDecisionRequest,
+    current_user: User = Depends(
+        require_roles(
+            UserRole.SUPER_ADMIN,
+            UserRole.ORG_ADMIN,
+            UserRole.PROCUREMENT_MANAGER,
+            UserRole.APPROVER,
+        )
+    ),
+    organization_id: UUID = Depends(get_required_tenant),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    wf_status, review, po = submit_hitl_decision(
+        db,
+        current_user=current_user,
+        organization_id=organization_id,
+        workflow_run_id=workflow_id,
+        payload=payload,
+    )
+    dto = HITLDecisionResponseDTO(
+        workflow_status=wf_status.value,
+        review=HITLReviewDTO.model_validate(review),
+        purchase_order=PurchaseOrderDTO.model_validate(po) if po is not None else None,
+    )
+    return {
+        "data": dto.model_dump(mode="json"),
         "meta": {"request_id": request_id_ctx.get()},
     }

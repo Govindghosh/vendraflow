@@ -6,6 +6,13 @@ from app.models.knowledge_base import (
     KnowledgeDocument,
 )
 from app.models.organization import Organization
+from app.models.purchase_order import (
+    HITLDecision,
+    HITLReview,
+    POLineItem,
+    POStatus,
+    PurchaseOrder,
+)
 from app.models.purchase_request import (
     PRLineItem,
     PRPriority,
@@ -31,16 +38,21 @@ from app.models.workflow import (
 __all__ = [
     "AIExecutionLog",
     "ExtractionStatus",
+    "HITLDecision",
+    "HITLReview",
     "KnowledgeChunk",
     "KnowledgeDocStatus",
     "KnowledgeDocType",
     "KnowledgeDocument",
     "Organization",
+    "POLineItem",
+    "POStatus",
     "PRLineItem",
     "PRPriority",
     "PRStatus",
     "PRStatusHistory",
     "PRSupportingAttachment",
+    "PurchaseOrder",
     "PurchaseRequest",
     "QuotationLineItem",
     "RiskLevel",
