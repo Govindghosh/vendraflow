@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, FileText, XCircle } from "lucide-react";
 
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
+import { QuotationUploadPanel } from "@/components/quotations/QuotationUploadPanel";
 import { Card, ErrorBanner, StatusBadge, TableSkeleton } from "@/components/ui";
 import { ApiClientError } from "@/lib/api-client";
 import { getPurchaseRequestDetail, transitionPR } from "@/lib/api/purchase-requests";
@@ -267,15 +268,7 @@ export default function PurchaseRequestDetailPage() {
               </Card>
             </div>
 
-            <Card className="p-4">
-              <h2 className="text-sm font-semibold text-slate-900">
-                Quotations & AI Workflow Workspace
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Quotation upload & extraction (M4) and LangGraph multi-agent comparison (M5)
-                attach directly to this PR workspace.
-              </p>
-            </Card>
+            <QuotationUploadPanel prId={pr.id} />
 
             <Card className="p-4">
               <h2 className="text-sm font-semibold text-slate-900">Status Audit History</h2>

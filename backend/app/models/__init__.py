@@ -1,4 +1,10 @@
 from app.models.ai_log import AIExecutionLog
+from app.models.knowledge_base import (
+    KnowledgeChunk,
+    KnowledgeDocStatus,
+    KnowledgeDocType,
+    KnowledgeDocument,
+)
 from app.models.organization import Organization
 from app.models.purchase_request import (
     PRLineItem,
@@ -7,19 +13,33 @@ from app.models.purchase_request import (
     PRStatusHistory,
     PurchaseRequest,
 )
+from app.models.quotation import (
+    ExtractionStatus,
+    PRSupportingAttachment,
+    QuotationLineItem,
+    SupplierQuotation,
+)
 from app.models.supplier import RiskLevel, Supplier
 from app.models.user import User, UserRole
 
 __all__ = [
     "AIExecutionLog",
+    "ExtractionStatus",
+    "KnowledgeChunk",
+    "KnowledgeDocStatus",
+    "KnowledgeDocType",
+    "KnowledgeDocument",
     "Organization",
     "PRLineItem",
     "PRPriority",
     "PRStatus",
     "PRStatusHistory",
+    "PRSupportingAttachment",
     "PurchaseRequest",
+    "QuotationLineItem",
     "RiskLevel",
     "Supplier",
+    "SupplierQuotation",
     "User",
     "UserRole",
 ]

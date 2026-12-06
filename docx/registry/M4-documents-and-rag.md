@@ -1,25 +1,25 @@
 # Registry: M4 - AI Document Processing & Knowledge Base RAG
 
-**Last verified:** 2026-12-06 / Pre-init Blueprint
+**Last verified:** 2026-12-06 / M4 verified (`pytest` 15/15, `ruff` 0 errors, `next build` pass)
 
-## 1. Database Models (`[PLANNED]`)
-- `supplier_quotations` (`backend/app/models/quotation.py`): `id`, `organization_id`, `purchase_request_id`, `supplier_id`, `file_name`, `file_type` (`pdf|txt|md`), `file_hash`, `raw_text_redacted_preview`, `extraction_status`, `extracted_payload` (JSONB validated against `ExtractedQuotationSchema`), `injection_detected`, `security_flags` (JSONB), `deterministic_totals` (JSONB), `created_at`.
-- `quotation_line_items` (`backend/app/models/quotation.py`): `id`, `organization_id`, `quotation_id`, `product_name`, `quantity`, `unit_price`, `tax_rate_percent`, `line_total`, `tax_amount`, `availability_status`.
-- `knowledge_documents` (`backend/app/models/knowledge_base.py`): `id`, `organization_id`, `title`, `doc_type` (`policy|contract|guideline`), `file_name`, `file_type`, `uploaded_by`, `chunk_count`, `status`, `created_at`.
-- `knowledge_chunks` (`backend/app/models/knowledge_base.py`): `id`, `organization_id`, `document_id`, `chunk_index`, `section_title`, `content`, `tsv_content` (`TSVECTOR` generated/trigger), `embedding` (`VECTOR(768)`), `metadata_json`, `created_at`.
+## 1. Database Models (`[VERIFIED]`)
+- `PRSupportingAttachment` (`pr_supporting_attachments`), `SupplierQuotation` (`supplier_quotations`), `QuotationLineItem` (`quotation_line_items`), `ExtractionStatus` in [quotation.py](file:///D:/DC-STUDIO/vendraflow/backend/app/models/quotation.py).
+- `KnowledgeDocument` (`knowledge_documents`), `KnowledgeChunk` (`knowledge_chunks` with `Vector(768)` + `tsvector` GIN in Postgres), `KnowledgeDocType`, `KnowledgeDocStatus` in [knowledge_base.py](file:///D:/DC-STUDIO/vendraflow/backend/app/models/knowledge_base.py).
+- Migration: [0005_m4_docs_and_rag.py](file:///D:/DC-STUDIO/vendraflow/backend/alembic/versions/0005_m4_docs_and_rag.py).
 
-## 2. Backend Services (`[PLANNED]`)
-- `backend/app/services/doc_parser.py`: PDF (`pdfplumber`/`pypdf`), TXT, MD text extractor + upload size/MIME guard.
-- `backend/app/ai/sanitizer.py`: `<untrusted_quotation_document>` wrapper + injection pattern scanner.
-- `backend/app/services/quotation_service.py`: Upload, extraction trigger, deterministic total enrichment.
-- `backend/app/services/rag_service.py`: Document chunking, embedding generation, hybrid search (pgvector cosine + Postgres `tsvector` via Reciprocal Rank Fusion) strictly filtered by `organization_id`, citation formatter.
+## 2. Backend Services, Repositories & Agents (`[VERIFIED]`)
+- [doc_parser.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/doc_parser.py): Safe PDF (`pdfplumber`/`pypdf`), TXT, MD parser + size/extension validation.
+- [sanitizer.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/sanitizer.py): `<untrusted_quotation_document>` delimiter + instruction-override pattern scanner.
+- [extraction_agent.py](file:///D:/DC-STUDIO/vendraflow/backend/app/ai/agents/extraction_agent.py): Strict `ExtractedQuotationSchema` extraction (zero recommendation/tool fields).
+- [pricing_engine.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/pricing_engine.py): Pure `Decimal` financials & 5-criteria weighted scorer.
+- [quotation_repo.py](file:///D:/DC-STUDIO/vendraflow/backend/app/repositories/quotation_repo.py) & [quotation_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/quotation_service.py).
+- [kb_repo.py](file:///D:/DC-STUDIO/vendraflow/backend/app/repositories/kb_repo.py), [kb_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/kb_service.py), [rag_service.py](file:///D:/DC-STUDIO/vendraflow/backend/app/services/rag_service.py): Tenant-isolated Hybrid RRF (`pgvector` + `tsvector`) with mandatory citations.
 
-## 3. Controllers & Routes (`[PLANNED]`)
-- `POST /api/v1/purchase-requests/{pr_id}/quotations` (multipart upload or text)
-- `GET /api/v1/purchase-requests/{pr_id}/quotations`, `GET /api/v1/quotations/{id}`
-- `POST /api/v1/knowledge-base/documents`, `GET /api/v1/knowledge-base/documents`, `DELETE /api/v1/knowledge-base/documents/{id}`
-- `POST /api/v1/knowledge-base/query` (returns answer + mandatory chunk citations)
+## 3. Controllers & Routes (`[VERIFIED]`)
+- [quotations.py](file:///D:/DC-STUDIO/vendraflow/backend/app/api/v1/quotations.py): `GET/POST /purchase-requests/{pr_id}/supporting-docs`, `GET/POST /purchase-requests/{pr_id}/quotations`, `GET /quotations/{quotation_id}`.
+- [knowledge_base.py](file:///D:/DC-STUDIO/vendraflow/backend/app/api/v1/knowledge_base.py): `GET/POST/DELETE /knowledge-base/documents`, `POST /knowledge-base/query`.
 
-## 4. Client API & Frontend UI (`[PLANNED]`)
-- `frontend/src/lib/api/quotations.ts`, `frontend/src/lib/api/knowledge-base.ts`
-- Pages/Panels: Quotation upload & extracted schema inspector in `/purchase-requests/[id]`; `/knowledge-base` page with policy upload & cited RAG Q&A.
+## 4. Client API & Frontend UI (`[VERIFIED]`)
+- [types/documents.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/types/documents.ts), [lib/api/documents.ts](file:///D:/DC-STUDIO/vendraflow/frontend/src/lib/api/documents.ts).
+- [QuotationUploadPanel.tsx](file:///D:/DC-STUDIO/vendraflow/frontend/src/components/quotations/QuotationUploadPanel.tsx) embedded in `/purchase-requests/[id]`.
+- [knowledge-base/page.tsx](file:///D:/DC-STUDIO/vendraflow/frontend/src/app/knowledge-base/page.tsx).
