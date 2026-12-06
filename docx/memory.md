@@ -1,17 +1,15 @@
 # VendraFlow - Persistent Memory (Active Brain)
 
 ## Resume Point
-- **Current Task & Status:** `M4` (AI Doc Processing, Prompt-Injection Guard & Hybrid RAG) and `M5` (Deterministic Engine, 3 Guarded Tools & LangGraph Parallel Resumable Workflow) COMPLETE and verified (`pytest` 18/18 passed, `ruff` 0 errors, Next.js `tsc --noEmit` & `next build` passed across 11 routes).
+- **Current Task & Status:** `M6` (HITL Review/Corrections + Immutable POs), `M7` (Executive Dashboard + AI Observability), and `C8.1` (Full Synthetic Seeder) COMPLETE and verified (`pytest` 22/22 passed, `ruff` 0 errors, Next.js `tsc --noEmit` & `next build` passed across 14 routes).
 - **Layers Completed:**
-  - `M0`, `M1` + `SEED-1` (3 orgs, 21 users), separated `.env.example` files, `M2` (Suppliers), `M3` (Purchase Requests)
-  - `M4`: `pr_supporting_attachments`, `supplier_quotations`, `quotation_line_items`, `knowledge_documents`, `knowledge_chunks` (`vector(768)` + `tsvector`), migration `0005`, `doc_parser.py`, `sanitizer.py`, `extraction_agent.py`, `kb_service.py`, `rag_service.py`, `/knowledge-base` UI & PR quotation/attachment panel.
-  - `M5`: `pricing_engine.py`, `tool_guard.py`, `tools.py` (3 core tools + confirmation gate), `policy_agent.py`, `comparison_agent.py`, `graph.py` (LangGraph parallel branches + `interrupt()` + `PostgresSaver`/`MemorySaver`), `workflow_runs`, `workflow_steps`, migration `0006`, `/workflows/*` API, PR workflow launcher.
+  - `M0`-`M5`, `M6` (`hitl_reviews`, `purchase_orders`, `po_line_items`, `/workflows`, `/workflows/[id]` HITL studio + weight sliders + stage resume, `/purchase-orders`, `/purchase-orders/[id]` printable snapshot), `M7` (`/dashboard/summary` 10 KPIs, `/observability/logs` redacted trace table, `/dashboard`, `/observability`), `C8.1` (`seed_all.py`: 3 orgs, 21 users, 33 suppliers, 54 PRs, 33 quotations incl. 3 poisoned PDFs, 12 KB policy docs, 21 immutable POs, workflow runs & AI logs).
 - **Layers Remaining:**
-  - Live Docker `pgvector/pg16` verification (once Docker Desktop is installed by user)
-  - `M6` (HITL Review/Edit + Immutable Purchase Orders), `M7` (Executive Dashboard + AI Observability UI), **Pulled-forward Full Synthetic Seeder** (once M6 PO tables exist or split pre-M6 + PO seed), `M8` (17 AI Evals runner, CI, README, local-path cleanup in `docx/`, Demo).
-- **Broken Build / Test State:** None in host Python/Node checks. Docker Desktop not yet installed on Windows host (`docker` CLI unavailable).
-- **Decisions Pending User Input:** Confirm Docker Desktop installation status so we can boot `pgvector/pg16` live, then run Full Seeder + `M6` + `M7`.
-- **Next Concrete Action:** Build `M6` (`hitl_reviews`, `purchase_orders`, `po_line_items`, `/workflows/[id]` HITL inspector & weight sliders UI, `/purchase-orders/[id]` printable snapshot), then run the Full Synthetic Seeder (30+ suppliers, 50+ PRs, 30+ quotes incl. poisoned quote, 10+ policies, 20+ POs) and verify `M7`!
+  - Live Docker `pgvector/pg16` + Alembic `0001`-`0007` + `seed_all` boot verification (once Docker Desktop is running on host)
+  - `M8` (`C8.2` consolidated/verified test suite, `C8.3` 17-scenario AI evaluation runner -> `evals/results.json` & `evals/report.md`, Mermaid architecture diagram, GitHub Actions CI, `<10` command `README.md`, clean local-path scrub in `docx/`, and 5-10 min demo recording).
+- **Broken Build / Test State:** None on host Python/Node checks.
+- **Decisions Pending User Input:** Confirm when Docker Desktop is running so we can boot `docker compose up --build` and run live `pgvector/pg16` + Gemini verification.
+- **Next Concrete Action:** Run `M8` (`evals/scenarios.json`, `evals/run_evals.py` -> `report.md`/`results.json`, `.github/workflows/ci.yml`, architecture diagram, `README.md`, and `docx/` path cleanup), plus live Docker verification once Docker Desktop is up.
 
 ---
 

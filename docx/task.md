@@ -85,8 +85,8 @@
 
 ## Phase 5 - Full Synthetic Seeder (Pulled Forward), M6 (HITL & POs) & M7 (Dashboard & Observability)
 - **C8.1 Full Synthetic Seeder (Executed right after M5)**
-  - [ ] `MC8.1.1` Idempotent relational seeder (30+ suppliers, 50+ PRs, 20+ POs, workflow runs) -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M8-seeder-evals-tests-submission/C8.1-comprehensive-seeder/MC8.1.1-relational-seeder.md)
-  - [ ] `MC8.1.2` Synthetic 30+ PDF/MD/TXT quotations (incl. poisoned prompt-injection quote) + 10+ policy docs in KB -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M8-seeder-evals-tests-submission/C8.1-comprehensive-seeder/MC8.1.2-synthetic-docs-poisoned-quote-and-kb-seeder.md)
+  - [x] `MC8.1.1` Idempotent relational seeder (30+ suppliers, 50+ PRs, 20+ POs, workflow runs) -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M8-seeder-evals-tests-submission/C8.1-comprehensive-seeder/MC8.1.1-relational-seeder.md)
+  - [x] `MC8.1.2` Synthetic 30+ PDF/MD/TXT quotations (incl. poisoned prompt-injection quote) + 10+ policy docs in KB -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M8-seeder-evals-tests-submission/C8.1-comprehensive-seeder/MC8.1.2-synthetic-docs-poisoned-quote-and-kb-seeder.md)
 - **C6.1 & C6.2 HITL Approval & Immutable Purchase Orders**
   - [x] `MC6.1.1` `hitl_reviews` model + `/hitl-decision` (approve/reject/correct & recalculate) -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M6-hitl-and-purchase-orders/C6.1-hitl-approval-corrections/MC6.1.1-hitl-decision-service-and-routes.md)
   - [x] `MC6.1.2` `/workflows` & `/workflows/[id]` stage inspector, weight sliders, resume button & HITL editor UI -> [spec](file:///D:/DC-STUDIO/vendraflow/docx/specs/M6-hitl-and-purchase-orders/C6.1-hitl-approval-corrections/MC6.1.2-workflow-inspector-and-hitl-ui.md)

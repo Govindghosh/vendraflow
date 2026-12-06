@@ -33,6 +33,7 @@ yarn-error.log*
 
 # Generated uploads / local DB data / OS
 backend/uploads/
+backend/app/seeds/generated_docs/
 pgdata/
 .DS_Store
 Thumbs.db

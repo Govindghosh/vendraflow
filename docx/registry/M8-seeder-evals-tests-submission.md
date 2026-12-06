@@ -1,16 +1,9 @@
 # Registry: M8 - Seeder, Automated Tests, 15+ Evals & Submission
 
-**Last verified:** 2026-12-06 / Pre-init Blueprint
+**Last verified:** 2026-12-06 / C8.1 Seeder verified (`pytest` 22/22, `ruff` 0 errors)
 
-## 1. Seeder (`[PLANNED]`)
-- `backend/app/seeds/seed_all.py`: Idempotent CLI command (`python -m app.seeds.seed_all`) creating:
-  - 3 organizations (`Apex Manufacturing`, `Nova Industrial`, `Vertex Robotics`)
-  - 21 users covering all 5 roles across orgs (with documented demo credentials)
-  - 30+ suppliers with realistic profiles, categories, ratings, payment terms
-  - 50+ purchase requests across all lifecycle statuses
-  - 30+ synthetic quotation files (PDF, TXT, MD) including >=1 poisoned prompt-injection quotation
-  - 10+ policy/contract/guideline documents chunked & embedded in `knowledge_chunks`
-  - 20+ purchase orders with immutable snapshots across statuses
+## 1. Seeder (`[VERIFIED]`)
+- [seed_all.py](file:///D:/DC-STUDIO/vendraflow/backend/app/seeds/seed_all.py) & [demo_users.py](file:///D:/DC-STUDIO/vendraflow/backend/app/seeds/demo_users.py): Idempotent CLI command (`python -m app.seeds.seed_all`) creating 3 orgs, 21 users (all 5 roles), 33 suppliers, 54 PRs, 33 synthetic quotations (PDF/MD/TXT, incl. 3 poisoned prompt-injection PDFs), 12 policy/contract/guideline docs chunked & embedded, 21 immutable POs, workflow runs (`paused_hitl` & recoverable `failed`), and AI telemetry logs.
 
 ## 2. Automated Test Suite (`[PLANNED]`)
 - `backend/tests/test_isolation_rbac.py`: Cross-org SQL & pgvector isolation, 5-role RBAC matrix, tool permission denials.
