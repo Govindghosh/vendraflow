@@ -1,8 +1,13 @@
 from decimal import Decimal
+from typing import TypedDict
 from uuid import UUID
 
 import pytest
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
+from app.ai.graph import AsyncCompatPostgresSaver, _psycopg_conn_string
 from app.ai.tool_guard import ToolExecutionContext
 from app.ai.tools import invoke_tool
 from app.core.exceptions import ForbiddenError, HITLApprovalRequiredError
@@ -289,3 +294,108 @@ def test_langgraph_parallel_workflow_poisoned_quote_and_stage_resume(client, db_
         headers={"Authorization": f"Bearer {nova_tok}"},
     )
     assert cross_wf.status_code == 404
+
+
+async def test_async_compat_postgres_saver_works_with_ainvoke():
+    assert (
+        _psycopg_conn_string(
+            "postgresql+psycopg://user:pw@ep-host.neon.tech/neondb?sslmode=require"
+        )
+        == "postgresql://user:pw@ep-host.neon.tech/neondb?sslmode=require"
+    )
+    assert _psycopg_conn_string("postgres://u:p@h/db") == "postgresql://u:p@h/db"
+
+    class _FakeConn:
+        closed = False
+        broken = False
+
+        def close(self) -> None:
+            self.closed = True
+
+    memory_delegate = MemorySaver()
+    connect_calls = 0
+
+    def _fake_connect(conn_str: str) -> _FakeConn:
+        nonlocal connect_calls
+        connect_calls += 1
+        return _FakeConn()
+
+    class _MemoryBackedCompatSaver(AsyncCompatPostgresSaver):
+        def get_tuple(self, config):  # type: ignore[override]
+            return memory_delegate.get_tuple(config)
+
+        def get(self, config):  # type: ignore[override]
+            return memory_delegate.get(config)
+
+        def put(self, config, checkpoint, metadata, new_versions):  # type: ignore[override]
+            return memory_delegate.put(config, checkpoint, metadata, new_versions)
+
+        def put_writes(self, config, writes, task_id, task_path=""):  # type: ignore[override]
+            return memory_delegate.put_writes(config, writes, task_id, task_path)
+
+        def list(self, config, *, filter=None, before=None, limit=None):  # type: ignore[override]
+            return memory_delegate.list(config, filter=filter, before=before, limit=limit)
+
+        def delete_thread(self, thread_id: str) -> None:
+            memory_delegate.delete_thread(thread_id)
+
+    saver = _MemoryBackedCompatSaver(
+        "postgresql://user:pw@localhost:5432/vendraflow",
+        conn_factory=_fake_connect,
+    )
+    assert connect_calls == 1
+
+    class _State(TypedDict, total=False):
+        step: str
+        parallel_a: bool
+        parallel_b: bool
+
+    async def stage_extract(state: _State) -> dict:
+        return {"step": "extracted"}
+
+    async def stage_a(state: _State) -> dict:
+        return {"parallel_a": True}
+
+    async def stage_b(state: _State) -> dict:
+        return {"parallel_b": True}
+
+    async def stage_pause(state: _State) -> dict:
+        interrupt({"awaiting": "hitl"})
+        return {}
+
+    builder = StateGraph(_State)
+    builder.add_node("extract", stage_extract)
+    builder.add_node("branch_a", stage_a)
+    builder.add_node("branch_b", stage_b)
+    builder.add_node("pause", stage_pause)
+    builder.add_edge(START, "extract")
+    builder.add_edge("extract", "branch_a")
+    builder.add_edge("extract", "branch_b")
+    builder.add_edge(["branch_a", "branch_b"], "pause")
+    builder.add_edge("pause", END)
+
+    graph = builder.compile(checkpointer=saver)
+    cfg = {"configurable": {"thread_id": "compat-pg-test-1"}}
+    result = await graph.ainvoke({}, config=cfg)
+
+    assert result["step"] == "extracted"
+    assert result["parallel_a"] is True
+    assert result["parallel_b"] is True
+    assert "__interrupt__" in result
+
+    # Direct async checkpointer methods succeed without NotImplementedError
+    tup = await saver.aget_tuple(cfg)
+    assert tup is not None
+    cp = await saver.aget(cfg)
+    assert cp is not None
+    listed = [item async for item in saver.alist(cfg)]
+    assert len(listed) >= 1
+
+    # Verify automatic connection recovery when connection drops before _run_sync
+    saver.conn.closed = True
+    tup_after_reconnect = await saver.aget_tuple(cfg)
+    assert tup_after_reconnect is not None
+    assert connect_calls == 2
+
+    await saver.adelete_thread("compat-pg-test-1")
+    assert await saver.aget_tuple(cfg) is None

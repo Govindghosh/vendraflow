@@ -11,6 +11,9 @@ db_url = settings.effective_database_url
 engine_kwargs: dict[str, object] = {"pool_pre_ping": True}
 if db_url.startswith("sqlite"):
     engine_kwargs["connect_args"] = {"check_same_thread": False}
+else:
+    # Recycle pooled cloud Postgres connections (e.g. Neon) before server-side idle timeouts.
+    engine_kwargs["pool_recycle"] = 240
 
 engine = create_engine(db_url, **engine_kwargs)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)

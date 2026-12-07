@@ -1,4 +1,6 @@
 import asyncio
+import threading
+from collections.abc import AsyncIterator, Callable, Sequence
 from decimal import Decimal
 from typing import Any, TypedDict
 from uuid import UUID
@@ -14,6 +16,7 @@ from app.ai.agents.policy_agent import run_policy_verification_agent
 from app.ai.tool_guard import ToolExecutionContext
 from app.ai.tools import invoke_tool
 from app.core.config import get_settings
+from app.core.logging import get_logger
 from app.models.purchase_request import PRStatus, PurchaseRequest
 from app.models.quotation import ExtractionStatus
 from app.models.workflow import (
@@ -54,23 +57,159 @@ class SimulatedStageFailureError(RuntimeError):
     """Raised when simulate_fail_stage matches the executing stage for recovery testing."""
 
 
+logger = get_logger("app.ai.graph")
 _memory_checkpointer = MemorySaver()
+_pg_lock = threading.Lock()
+_pg_checkpointer: Any = None
+_pg_conn_str: str | None = None
+
+
+def _psycopg_conn_string(database_url: str) -> str:
+    """Convert SQLAlchemy Postgres URL into a plain psycopg/libpq postgresql:// URI."""
+    cleaned = database_url.strip()
+    if cleaned.startswith("postgresql+psycopg://"):
+        return f"postgresql://{cleaned[len('postgresql+psycopg://'):]}"
+    if cleaned.startswith("postgres://"):
+        return f"postgresql://{cleaned[len('postgres://'):]}"
+    return cleaned
+
+
+try:
+    from langgraph.checkpoint.postgres import PostgresSaver as _BasePostgresSaver
+except ImportError:  # pragma: no cover - optional only if postgres extra absent
+    _BasePostgresSaver = object  # type: ignore[misc, assignment]
+
+
+class AsyncCompatPostgresSaver(_BasePostgresSaver):  # type: ignore[misc]
+    """Cross-platform async-compatible PostgresSaver delegating sync I/O via asyncio.to_thread.
+
+    Avoids Windows ProactorEventLoop crashes with psycopg AsyncConnection while supporting
+    parallel LangGraph execution against Neon/PostgreSQL.
+    """
+
+    def __init__(self, conn_str: str, conn_factory: Callable[[str], Any] | None = None) -> None:
+        self._conn_str = conn_str
+        self._io_lock = threading.RLock()
+        self._conn_factory = conn_factory or self._default_connect
+        conn = self._conn_factory(conn_str)
+        super().__init__(conn)
+
+    @staticmethod
+    def _default_connect(conn_str: str) -> Any:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.Connection.connect(
+            conn_str,
+            autocommit=True,
+            prepare_threshold=0,
+            row_factory=dict_row,
+        )
+
+    def _ensure_connection(self) -> None:
+        if getattr(self, "conn", None) is None or getattr(self.conn, "closed", False) or getattr(
+            self.conn, "broken", False
+        ):
+            self.conn = self._conn_factory(self._conn_str)
+
+    def _run_sync(self, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+        with self._io_lock:
+            self._ensure_connection()
+            try:
+                return fn(*args, **kwargs)
+            except Exception as exc:
+                # Reconnect once on dropped cloud Postgres connections (e.g. Neon idle drop).
+                exc_name = type(exc).__name__
+                if exc_name in {"OperationalError", "InterfaceError"} or getattr(
+                    self.conn, "closed", False
+                ):
+                    try:
+                        self.conn.close()
+                    except Exception:
+                        pass
+                    self.conn = self._conn_factory(self._conn_str)
+                    return fn(*args, **kwargs)
+                raise
+
+    async def aget(self, config: Any) -> Any:
+        return await asyncio.to_thread(self._run_sync, self.get, config)
+
+    async def aget_tuple(self, config: Any) -> Any:
+        return await asyncio.to_thread(self._run_sync, self.get_tuple, config)
+
+    async def aput(
+        self,
+        config: Any,
+        checkpoint: Any,
+        metadata: Any,
+        new_versions: Any,
+    ) -> Any:
+        return await asyncio.to_thread(
+            self._run_sync,
+            self.put,
+            config,
+            checkpoint,
+            metadata,
+            new_versions,
+        )
+
+    async def aput_writes(
+        self,
+        config: Any,
+        writes: Sequence[tuple[str, Any]],
+        task_id: str,
+        task_path: str = "",
+    ) -> None:
+        await asyncio.to_thread(
+            self._run_sync,
+            self.put_writes,
+            config,
+            writes,
+            task_id,
+            task_path,
+        )
+
+    async def alist(
+        self,
+        config: Any,
+        *,
+        filter: dict[str, Any] | None = None,
+        before: Any = None,
+        limit: int | None = None,
+    ) -> AsyncIterator[Any]:
+        items = await asyncio.to_thread(
+            self._run_sync,
+            lambda: list(self.list(config, filter=filter, before=before, limit=limit)),
+        )
+        for item in items:
+            yield item
+
+    async def adelete_thread(self, thread_id: str) -> None:
+        await asyncio.to_thread(self._run_sync, self.delete_thread, thread_id)
 
 
 def get_langgraph_checkpointer():
-    """Return PostgresSaver for PostgreSQL or MemorySaver for SQLite test runs."""
+    """Return AsyncCompatPostgresSaver for PostgreSQL or MemorySaver for SQLite tests."""
+    global _pg_checkpointer, _pg_conn_str
     settings = get_settings()
-    if settings.DATABASE_URL.startswith("postgresql"):
-        try:
-            from langgraph.checkpoint.postgres import PostgresSaver
-
-            conn_str = settings.DATABASE_URL.replace("postgresql+psycopg://", "postgresql://")
-            saver_cm = PostgresSaver.from_conn_string(conn_str)
-            saver = saver_cm.__enter__()
-            saver.setup()
-            return saver
-        except Exception:
-            return _memory_checkpointer
+    effective_url = settings.effective_database_url
+    if effective_url.startswith("postgresql"):
+        conn_str = _psycopg_conn_string(effective_url)
+        with _pg_lock:
+            if _pg_checkpointer is not None and _pg_conn_str == conn_str:
+                return _pg_checkpointer
+            try:
+                saver = AsyncCompatPostgresSaver(conn_str)
+                saver.setup()
+                _pg_checkpointer = saver
+                _pg_conn_str = conn_str
+                return _pg_checkpointer
+            except Exception as exc:
+                logger.warning(
+                    "Falling back to MemorySaver checkpointer after PostgresSaver init error",
+                    extra={"extra_data": {"error_type": type(exc).__name__}},
+                )
+                return _memory_checkpointer
     return _memory_checkpointer
 
 
