@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import bcrypt
 from jose import JWTError, jwt
@@ -23,6 +23,14 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
         return False
 
 
+def _get_signing_key(token_type: str) -> str:
+    """Return distinct HMAC secrets for access vs refresh tokens."""
+    settings = get_settings()
+    if token_type == "refresh":
+        return settings.effective_jwt_refresh_secret
+    return settings.effective_jwt_secret
+
+
 def _create_token(
     *,
     subject: UUID,
@@ -34,6 +42,7 @@ def _create_token(
     settings = get_settings()
     now = datetime.now(UTC)
     payload: dict[str, Any] = {
+        "jti": str(uuid4()),
         "sub": str(subject),
         "organization_id": str(organization_id),
         "role": role,
@@ -41,7 +50,7 @@ def _create_token(
         "iat": int(now.timestamp()),
         "exp": int((now + expires_delta).timestamp()),
     }
-    return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+    return jwt.encode(payload, _get_signing_key(token_type), algorithm=settings.JWT_ALGORITHM)
 
 
 def create_access_token(user_id: UUID, organization_id: UUID, role: str) -> str:
@@ -51,7 +60,7 @@ def create_access_token(user_id: UUID, organization_id: UUID, role: str) -> str:
         organization_id=organization_id,
         role=role,
         token_type="access",
-        expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        expires_delta=settings.access_token_ttl,
     )
 
 
@@ -62,17 +71,17 @@ def create_refresh_token(user_id: UUID, organization_id: UUID, role: str) -> str
         organization_id=organization_id,
         role=role,
         token_type="refresh",
-        expires_delta=timedelta(minutes=settings.REFRESH_TOKEN_EXPIRE_MINUTES),
+        expires_delta=settings.refresh_token_ttl,
     )
 
 
 def decode_token(token: str, expected_type: str = "access") -> dict[str, Any]:
-    """Decode and validate JWT token claims."""
+    """Decode and validate JWT claims using the expected token type's signing secret."""
     settings = get_settings()
     try:
         payload = jwt.decode(
             token,
-            settings.JWT_SECRET_KEY,
+            _get_signing_key(expected_type),
             algorithms=[settings.JWT_ALGORITHM],
         )
     except JWTError as exc:

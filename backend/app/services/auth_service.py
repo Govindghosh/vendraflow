@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.exceptions import UnauthorizedError
 from app.core.security import (
     create_access_token,
@@ -32,6 +33,16 @@ def build_user_profile(db: Session, user: User) -> UserProfileDTO:
     )
 
 
+def _issue_token_payload(db: Session, user: User) -> TokenPayloadDTO:
+    settings = get_settings()
+    return TokenPayloadDTO(
+        access_token=create_access_token(user.id, user.organization_id, user.role.value),
+        refresh_token=create_refresh_token(user.id, user.organization_id, user.role.value),
+        expires_in=int(settings.access_token_ttl.total_seconds()),
+        user=build_user_profile(db, user),
+    )
+
+
 def authenticate_user(db: Session, email: str, password: str) -> TokenPayloadDTO:
     normalized_email = email.strip().lower()
     user = db.execute(select(User).where(User.email == normalized_email)).scalar_one_or_none()
@@ -46,11 +57,7 @@ def authenticate_user(db: Session, email: str, password: str) -> TokenPayloadDTO
     if org is None or not org.is_active:
         raise UnauthorizedError("Organization account is disabled.")
 
-    return TokenPayloadDTO(
-        access_token=create_access_token(user.id, user.organization_id, user.role.value),
-        refresh_token=create_refresh_token(user.id, user.organization_id, user.role.value),
-        user=build_user_profile(db, user),
-    )
+    return _issue_token_payload(db, user)
 
 
 def refresh_user_tokens(db: Session, refresh_token: str) -> TokenPayloadDTO:
@@ -64,8 +71,10 @@ def refresh_user_tokens(db: Session, refresh_token: str) -> TokenPayloadDTO:
     if user is None or not user.is_active:
         raise UnauthorizedError("User account is inactive or does not exist.")
 
-    return TokenPayloadDTO(
-        access_token=create_access_token(user.id, user.organization_id, user.role.value),
-        refresh_token=create_refresh_token(user.id, user.organization_id, user.role.value),
-        user=build_user_profile(db, user),
-    )
+    org = db.execute(
+        select(Organization).where(Organization.id == user.organization_id)
+    ).scalar_one_or_none()
+    if org is None or not org.is_active:
+        raise UnauthorizedError("Organization account is disabled.")
+
+    return _issue_token_payload(db, user)

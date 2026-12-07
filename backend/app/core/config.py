@@ -1,3 +1,5 @@
+import re
+from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -5,6 +7,33 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
+_DURATION_RE = re.compile(r"^\s*(\d+)\s*([smhdSMHD]?)\s*$")
+
+
+def parse_duration(value: str | int, *, default_unit: str = "m") -> timedelta:
+    """Parse duration strings like '10m', '7d', '24h', '30s' into a positive timedelta."""
+    if isinstance(value, int):
+        amount = value
+        unit = default_unit
+    else:
+        match = _DURATION_RE.match(value)
+        if not match:
+            raise ValueError(f"Invalid duration format: {value!r}")
+        amount = int(match.group(1))
+        unit = (match.group(2) or default_unit).lower()
+
+    if amount <= 0:
+        raise ValueError(f"Duration must be positive: {value!r}")
+
+    if unit == "s":
+        return timedelta(seconds=amount)
+    if unit == "m":
+        return timedelta(minutes=amount)
+    if unit == "h":
+        return timedelta(hours=amount)
+    if unit == "d":
+        return timedelta(days=amount)
+    raise ValueError(f"Unsupported duration unit {unit!r} in {value!r}")
 
 
 class Settings(BaseSettings):
@@ -24,10 +53,14 @@ class Settings(BaseSettings):
         "postgresql+psycopg://vendraflow:vendraflow_dev_password@localhost:5432/vendraflow"
     )
 
+    JWT_SECRET: str = ""
     JWT_SECRET_KEY: str = "change-this-super-secret-dev-key-before-production"
+    JWT_EXPIRES_IN: str = "10m"
+    JWT_REFRESH_SECRET: str = ""
+    JWT_REFRESH_EXPIRES_IN: str = "7d"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
-    REFRESH_TOKEN_EXPIRE_MINUTES: int = 1440
+    ACCESS_TOKEN_EXPIRE_MINUTES: int | None = None
+    REFRESH_TOKEN_EXPIRE_MINUTES: int | None = None
 
     AI_PROVIDER: Literal["gemini", "mock"] = "mock"
     GEMINI_API_KEY: str = ""
@@ -39,6 +72,26 @@ class Settings(BaseSettings):
 
     MAX_UPLOAD_SIZE_MB: int = 10
     CORS_ORIGINS: str = "http://localhost:3000"
+
+    @property
+    def effective_jwt_secret(self) -> str:
+        return self.JWT_SECRET.strip() or self.JWT_SECRET_KEY
+
+    @property
+    def effective_jwt_refresh_secret(self) -> str:
+        return self.JWT_REFRESH_SECRET.strip() or self.effective_jwt_secret
+
+    @property
+    def access_token_ttl(self) -> timedelta:
+        if self.ACCESS_TOKEN_EXPIRE_MINUTES is not None:
+            return timedelta(minutes=self.ACCESS_TOKEN_EXPIRE_MINUTES)
+        return parse_duration(self.JWT_EXPIRES_IN, default_unit="m")
+
+    @property
+    def refresh_token_ttl(self) -> timedelta:
+        if self.REFRESH_TOKEN_EXPIRE_MINUTES is not None:
+            return timedelta(minutes=self.REFRESH_TOKEN_EXPIRE_MINUTES)
+        return parse_duration(self.JWT_REFRESH_EXPIRES_IN, default_unit="m")
 
     @property
     def cors_origins_list(self) -> list[str]:

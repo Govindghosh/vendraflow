@@ -8,6 +8,13 @@ export async function loginRequest(email: string, password: string) {
   });
 }
 
+export async function refreshTokenRequest(refreshToken: string) {
+  return apiFetch<TokenPayload>("/auth/refresh", {
+    method: "POST",
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+}
+
 export async function fetchMeRequest() {
   return apiFetch<UserProfile>("/auth/me");
 }

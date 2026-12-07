@@ -24,7 +24,7 @@ docker compose exec backend alembic upgrade head
 # 5. Seed 3 orgs, 21 users, 33 suppliers, 54 PRs, 33 quotes (incl. poisoned PDF), 12 policies, 21 POs
 docker compose exec backend python -m app.seeds.seed_all
 
-# 6. Run automated tests (25 tests) and 17-scenario AI evaluation suite
+# 6. Run automated tests (27 tests) and 17-scenario AI evaluation suite
 docker compose exec backend pytest -v && docker compose exec backend python -m evals.run_evals
 ```
 
@@ -111,7 +111,7 @@ flowchart LR
 ## AI Evaluation & Automated Testing
 
 - **AI Evaluation Suite (17 Scenarios):** See [evals/REPORT.md](evals/REPORT.md) and [evals/results.json](evals/results.json) (`17 / 17 PASSED` covering extraction accuracy, missing fields, deterministic math, weight sensitivity, RAG citations, prompt-injection defense, cross-org isolation, tool RBAC, Stage-2A failure recovery, HITL corrections, and model fallback).
-- **Automated Test Suite (`pytest -v`):** `25 / 25 PASSED` covering isolation, 5-role RBAC, extraction validation, Decimal pricing/scoring, prompt injection, workflows, HITL gate, seeder idempotency, and dashboard/observability.
+- **Automated Test Suite (`pytest -v`):** `27 / 27 PASSED` covering isolation, 5-role RBAC, extraction validation, Decimal pricing/scoring, prompt injection, workflows, HITL gate, seeder idempotency, and dashboard/observability.
 
 ---
 

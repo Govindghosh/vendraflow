@@ -113,9 +113,11 @@ No real credentials are ever committed; `.env.example` documents all keys:
 | Env Key | Consumed By | Purpose |
 |---|---|---|
 | `DATABASE_URL` | `backend/app/core/config.py`, `alembic` | Async/sync Postgres connection string (`postgresql+psycopg://...`) |
-| `JWT_SECRET_KEY` | `backend/app/core/security.py` | HMAC signing key for access & refresh tokens |
+| `JWT_SECRET` | `backend/app/core/security.py` | HMAC signing key for short-lived access tokens |
+| `JWT_EXPIRES_IN` | `backend/app/core/config.py`, `security.py` | Access token TTL (`10m` default; parses `s`/`m`/`h`/`d`) |
+| `JWT_REFRESH_SECRET` | `backend/app/core/security.py` | Dedicated HMAC signing key for long-lived refresh tokens |
+| `JWT_REFRESH_EXPIRES_IN` | `backend/app/core/config.py`, `security.py` | Refresh token TTL (`7d` default) |
 | `JWT_ALGORITHM` | `backend/app/core/security.py` | Default `HS256` |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | `backend/app/core/security.py` | Default `60` |
 | `AI_PROVIDER` | `backend/app/ai/gateway.py` | `gemini` or `mock` (deterministic offline test/eval mode) |
 | `GEMINI_API_KEY` | `backend/app/ai/gateway.py` | Google Gemini API key (optional when `AI_PROVIDER=mock`) |
 | `GEMINI_PRIMARY_MODEL` | `backend/app/ai/gateway.py` | Default `gemini-2.5-flash` |
