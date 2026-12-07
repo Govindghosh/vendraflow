@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_tenant, require_roles
+from app.core.constants import ADMIN_USER_PAGE_SIZE, MAX_PAGE_SIZE_LIMIT
 from app.core.logging import request_id_ctx
 from app.db.session import get_db
 from app.models.user import User, UserRole
@@ -16,7 +17,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.get("")
 def get_users(
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=50, ge=1, le=100),
+    page_size: int = Query(default=ADMIN_USER_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE_LIMIT),
     current_user: User = Depends(
         require_roles(UserRole.SUPER_ADMIN, UserRole.ORG_ADMIN, UserRole.PROCUREMENT_MANAGER)
     ),

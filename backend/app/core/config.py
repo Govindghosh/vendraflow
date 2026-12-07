@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core.constants import DEFAULT_JWT_SECRET_FALLBACK
+
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _DURATION_RE = re.compile(r"^\s*(\d+)\s*([smhdSMHD]?)\s*$")
 
@@ -48,19 +50,21 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "VendraFlow API"
     API_V1_PREFIX: str = "/api/v1"
     ENVIRONMENT: str = "development"
+    LOG_LEVEL: str = "INFO"
 
     DATABASE_URL: str = (
         "postgresql+psycopg://vendraflow:vendraflow_dev_password@localhost:5432/vendraflow"
     )
 
     JWT_SECRET: str = ""
-    JWT_SECRET_KEY: str = "change-this-super-secret-dev-key-before-production"
+    JWT_SECRET_KEY: str = DEFAULT_JWT_SECRET_FALLBACK
     JWT_EXPIRES_IN: str = "10m"
     JWT_REFRESH_SECRET: str = ""
     JWT_REFRESH_EXPIRES_IN: str = "7d"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int | None = None
     REFRESH_TOKEN_EXPIRE_MINUTES: int | None = None
+    BCRYPT_ROUNDS: int = 10
 
     AI_PROVIDER: Literal["gemini", "mock"] = "mock"
     GEMINI_API_KEY: str = ""
@@ -69,9 +73,22 @@ class Settings(BaseSettings):
     GEMINI_EMBEDDING_MODEL: str = "text-embedding-004"
     AI_REQUEST_TIMEOUT_SECONDS: int = 30
     AI_MAX_RETRIES: int = 3
+    AI_TEMPERATURE: float = 0.1
 
     MAX_UPLOAD_SIZE_MB: int = 10
+    KB_CHUNK_SIZE: int = 600
+    KB_CHUNK_OVERLAP: int = 80
     CORS_ORIGINS: str = "http://localhost:3000"
+    SEED_DEMO_PASSWORD: str = "VendraDemo!2026"
+
+    @property
+    def effective_database_url(self) -> str:
+        url = self.DATABASE_URL.strip()
+        if url.startswith("postgres://"):
+            return f"postgresql+psycopg://{url[len('postgres://'):]}"
+        if url.startswith("postgresql://"):
+            return f"postgresql+psycopg://{url[len('postgresql://'):]}"
+        return url
 
     @property
     def effective_jwt_secret(self) -> str:

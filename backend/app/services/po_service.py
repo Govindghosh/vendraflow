@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.constants import PO_AND_WORKFLOW_PAGE_SIZE
 from app.core.exceptions import HITLApprovalRequiredError, NotFoundError, StateTransitionError
 from app.models.purchase_order import (
     HITLDecision,
@@ -38,7 +39,7 @@ class PurchaseOrderRepository(TenantRepository[PurchaseOrder]):
         status: POStatus | None = None,
         supplier_id: UUID | None = None,
         page: int = 1,
-        page_size: int = 25,
+        page_size: int = PO_AND_WORKFLOW_PAGE_SIZE,
         allow_cross_tenant: bool = False,
     ) -> tuple[list[PurchaseOrder], int]:
         stmt = self.base_query(organization_id, allow_cross_tenant=allow_cross_tenant).options(

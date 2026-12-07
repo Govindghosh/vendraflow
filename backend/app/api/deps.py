@@ -6,6 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.constants import ORG_HEADER_NAME, TOKEN_TYPE_ACCESS
 from app.core.exceptions import ForbiddenError, TenantIsolationError, UnauthorizedError
 from app.core.security import decode_token
 from app.db.session import get_db
@@ -23,7 +24,7 @@ def get_current_user(
     if credentials is None or not credentials.credentials:
         raise UnauthorizedError("Bearer authentication token is required.")
 
-    claims = decode_token(credentials.credentials, expected_type="access")
+    claims = decode_token(credentials.credentials, expected_type=TOKEN_TYPE_ACCESS)
     try:
         user_id = UUID(str(claims["sub"]))
     except ValueError as exc:
@@ -44,7 +45,7 @@ def get_current_user(
 
 def get_current_tenant(
     current_user: User = Depends(get_current_user),
-    x_organization_id: str | None = Header(default=None, alias="X-Organization-Id"),
+    x_organization_id: str | None = Header(default=None, alias=ORG_HEADER_NAME),
 ) -> UUID | None:
     """Derive strict tenant context from JWT; allow X-Organization-Id only for Super Admin."""
     if current_user.role == UserRole.SUPER_ADMIN:

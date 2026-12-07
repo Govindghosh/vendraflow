@@ -16,15 +16,18 @@ import {
   X,
 } from "lucide-react";
 
+import { APP_ROUTES } from "@/lib/constants";
+import { FRONTEND_ENV } from "@/lib/env";
+
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/purchase-requests", label: "Purchase Requests", icon: ClipboardList },
-  { href: "/suppliers", label: "Suppliers", icon: Building2 },
-  { href: "/knowledge-base", label: "Knowledge Base", icon: BookOpen },
-  { href: "/workflows", label: "AI Workflows", icon: GitBranch },
-  { href: "/purchase-orders", label: "Purchase Orders", icon: FileCheck2 },
-  { href: "/observability", label: "AI Observability", icon: Activity },
-  { href: "/settings/team", label: "Team & Orgs", icon: Users },
+  { href: APP_ROUTES.DASHBOARD, label: "Dashboard", icon: LayoutDashboard },
+  { href: APP_ROUTES.PURCHASE_REQUESTS, label: "Purchase Requests", icon: ClipboardList },
+  { href: APP_ROUTES.SUPPLIERS, label: "Suppliers", icon: Building2 },
+  { href: APP_ROUTES.KNOWLEDGE_BASE, label: "Knowledge Base", icon: BookOpen },
+  { href: APP_ROUTES.WORKFLOWS, label: "AI Workflows", icon: GitBranch },
+  { href: APP_ROUTES.PURCHASE_ORDERS, label: "Purchase Orders", icon: FileCheck2 },
+  { href: APP_ROUTES.OBSERVABILITY, label: "AI Observability", icon: Activity },
+  { href: APP_ROUTES.TEAM_SETTINGS, label: "Team & Orgs", icon: Users },
 ];
 
 export function AppShell({
@@ -45,12 +48,12 @@ export function AppShell({
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
+          <Link href={APP_ROUTES.DASHBOARD} className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-700 text-xs font-bold text-white">
-              VF
+              {FRONTEND_ENV.APP_SHORT_CODE}
             </span>
             <span className="text-base font-semibold tracking-tight text-slate-900">
-              VendraFlow
+              {FRONTEND_ENV.APP_NAME}
             </span>
           </Link>
           <button

@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.ai.tool_guard import GuardedToolSpec, ToolExecutionContext, execute_guarded_tool
+from app.core.constants import AI_TOOL_SUPPLIERS_LIMIT
 from app.core.exceptions import NotFoundError
 from app.models.user import UserRole
 from app.repositories.pr_repo import PurchaseRequestRepository
@@ -67,7 +68,7 @@ async def _handle_get_authorized_suppliers(
             category=args.category,
             is_active=True,
             page=1,
-            page_size=50,
+            page_size=AI_TOOL_SUPPLIERS_LIMIT,
         )
     return {
         "suppliers": [

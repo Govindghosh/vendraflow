@@ -15,6 +15,7 @@ import {
 import { listSuppliers } from "@/lib/api/suppliers";
 import { listWorkflows, runWorkflow } from "@/lib/api/workflows";
 import { useAuth } from "@/lib/auth-context";
+import { DEFAULT_PAGE_SIZES } from "@/lib/constants";
 import type { PRSupportingAttachment, SupplierQuotation } from "@/types/documents";
 import type { Supplier } from "@/types/supplier";
 import type { WorkflowRun } from "@/types/workflow";
@@ -41,7 +42,7 @@ export function QuotationUploadPanel({ prId }: { prId: string }) {
       const [qRes, sRes, supRes, wfRes] = await Promise.all([
         listPRQuotations(prId),
         listPRSupportingDocs(prId),
-        listSuppliers({ page_size: 100 }),
+        listSuppliers({ page_size: DEFAULT_PAGE_SIZES.SUPPLIERS_SELECTOR }),
         listWorkflows({ purchase_request_id: prId }),
       ]);
       setQuotations(qRes.data);

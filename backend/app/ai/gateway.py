@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.constants import EMBEDDING_DIMENSION, MIN_ESTIMATED_TOKENS, TOKENS_PER_CHAR_DIVISOR
 from app.core.exceptions import AppError
 from app.core.logging import get_logger
 from app.services.ai_log_service import record_ai_execution
@@ -47,10 +48,10 @@ class LLMGateway:
 
     @staticmethod
     def _estimate_tokens(text: str) -> int:
-        return max(1, len(text) // 4)
+        return max(MIN_ESTIMATED_TOKENS, len(text) // TOKENS_PER_CHAR_DIVISOR)
 
     @staticmethod
-    def deterministic_embedding(text: str, dim: int = 768) -> list[float]:
+    def deterministic_embedding(text: str, dim: int = EMBEDDING_DIMENSION) -> list[float]:
         """Generate a deterministic normalized 768-dim embedding vector for offline mock mode."""
         tokens = [tok for tok in text.lower().split() if tok]
         vec = [0.0] * dim
@@ -94,7 +95,7 @@ class LLMGateway:
                     system_instruction=system_prompt,
                     response_mime_type="application/json",
                     response_schema=response_schema,
-                    temperature=0.1,
+                    temperature=self.settings.AI_TEMPERATURE,
                 ),
             )
 

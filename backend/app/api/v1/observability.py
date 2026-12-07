@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_tenant, require_roles
+from app.core.constants import MAX_PAGE_SIZE_LIMIT, OBSERVABILITY_PAGE_SIZE
 from app.core.logging import request_id_ctx
 from app.db.session import get_db
 from app.models.user import User, UserRole
@@ -20,7 +21,7 @@ def get_observability_logs(
     status_filter: str | None = Query(default=None, alias="status"),
     injection_flagged: bool | None = Query(default=None),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=30, ge=1, le=100),
+    page_size: int = Query(default=OBSERVABILITY_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE_LIMIT),
     current_user: User = Depends(
         require_roles(
             UserRole.SUPER_ADMIN,

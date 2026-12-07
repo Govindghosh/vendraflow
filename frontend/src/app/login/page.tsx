@@ -6,53 +6,15 @@ import { KeyRound, ShieldCheck, Users } from "lucide-react";
 import { Card, ErrorBanner, StatusBadge } from "@/components/ui";
 import { ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
-
-const DEMO_ACCOUNTS = [
-  {
-    group: "Global Platform",
-    accounts: [
-      {
-        label: "Super Admin",
-        name: "Aarav Mehta",
-        email: "superadmin@vendraflow.demo",
-        role: "super_admin",
-      },
-    ],
-  },
-  {
-    group: "Apex Manufacturing Corp",
-    accounts: [
-      { label: "Org Admin", name: "Riya Kapoor", email: "admin@apex.demo", role: "org_admin" },
-      {
-        label: "Procurement Manager",
-        name: "Vikram Nair",
-        email: "manager@apex.demo",
-        role: "procurement_manager",
-      },
-      { label: "Approver", name: "Neha Deshmukh", email: "approver@apex.demo", role: "approver" },
-      { label: "Employee", name: "Rohan Kulkarni", email: "employee@apex.demo", role: "employee" },
-    ],
-  },
-  {
-    group: "Nova Industrial Systems (Tenant Isolation Check)",
-    accounts: [
-      { label: "Org Admin", name: "Meera Joshi", email: "admin@nova.demo", role: "org_admin" },
-      {
-        label: "Procurement Manager",
-        name: "Arjun Bansal",
-        email: "manager@nova.demo",
-        role: "procurement_manager",
-      },
-      { label: "Approver", name: "Divya Menon", email: "approver@nova.demo", role: "approver" },
-      { label: "Employee", name: "Siddharth Bose", email: "employee@nova.demo", role: "employee" },
-    ],
-  },
-];
+import { DEFAULT_LOGIN_EMAIL, DEMO_ACCOUNTS } from "@/lib/constants";
+import { FRONTEND_ENV } from "@/lib/env";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("manager@apex.demo");
-  const [password, setPassword] = useState("VendraDemo!2026");
+  const [email, setEmail] = useState(DEFAULT_LOGIN_EMAIL);
+  const [password, setPassword] = useState(
+    FRONTEND_ENV.ENABLE_DEMO_LOGIN ? FRONTEND_ENV.DEMO_PASSWORD : ""
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,10 +38,10 @@ export default function LoginPage() {
   async function handleQuickSwitch(demoEmail: string) {
     setError(null);
     setEmail(demoEmail);
-    setPassword("VendraDemo!2026");
+    setPassword(FRONTEND_ENV.DEMO_PASSWORD);
     setSubmitting(true);
     try {
-      await login(demoEmail, "VendraDemo!2026");
+      await login(demoEmail, FRONTEND_ENV.DEMO_PASSWORD);
     } catch (err) {
       if (err instanceof ApiClientError) {
         setError(err.message);
@@ -167,7 +129,7 @@ export default function LoginPage() {
                   Quick Demo Role Switcher
                 </h2>
               </div>
-              <StatusBadge label="Password: VendraDemo!2026" tone="neutral" />
+              <StatusBadge label={`Password: ${FRONTEND_ENV.DEMO_PASSWORD}`} tone="neutral" />
             </div>
             <p className="mt-1 text-xs text-slate-500">
               One-click login across organizations and all 5 RBAC roles to verify permissions and

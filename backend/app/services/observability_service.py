@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.constants import OBSERVABILITY_PAGE_SIZE
 from app.models.ai_log import AIExecutionLog
 from app.repositories.base import TenantRepository
 from app.schemas.dashboard_obs import ObservabilitySummaryDTO
@@ -19,7 +20,7 @@ def list_observability_logs(
     status: str | None = None,
     injection_flagged: bool | None = None,
     page: int = 1,
-    page_size: int = 30,
+    page_size: int = OBSERVABILITY_PAGE_SIZE,
 ) -> tuple[list[AIExecutionLog], int, ObservabilitySummaryDTO]:
     repo = TenantRepository(db, AIExecutionLog)
     stmt = repo.base_query(organization_id, allow_cross_tenant=allow_cross_tenant)

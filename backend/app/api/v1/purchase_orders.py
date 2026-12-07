@@ -9,6 +9,7 @@ from app.api.deps import (
     get_required_tenant,
     require_roles,
 )
+from app.core.constants import MAX_PAGE_SIZE_LIMIT, PO_AND_WORKFLOW_PAGE_SIZE
 from app.core.exceptions import NotFoundError
 from app.core.logging import request_id_ctx
 from app.db.session import get_db
@@ -25,7 +26,7 @@ def get_purchase_orders(
     status_filter: POStatus | None = Query(default=None, alias="status"),
     supplier_id: UUID | None = Query(default=None),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=25, ge=1, le=100),
+    page_size: int = Query(default=PO_AND_WORKFLOW_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE_LIMIT),
     current_user: User = Depends(get_current_user),
     tenant_id: UUID | None = Depends(get_current_tenant),
     db: Session = Depends(get_db),

@@ -3,6 +3,13 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.core.constants import (
+    AVAILABILITY_DEFAULT_SCORE,
+    AVAILABILITY_SCORE_TABLE,
+    PAYMENT_TERMS_DEFAULT_SCORE,
+    PAYMENT_TERMS_MISSING_SCORE,
+    PAYMENT_TERMS_SCORE_RULES,
+)
 from app.schemas.extraction import ExtractedQuotationSchema
 
 TWO_PLACES = Decimal("0.01")
@@ -99,19 +106,12 @@ def compute_quotation_financials(
 
 def _payment_terms_score(terms: str | None) -> Decimal:
     if not terms:
-        return Decimal("45.00")
+        return PAYMENT_TERMS_MISSING_SCORE
     t = terms.lower()
-    if "net 60" in t:
-        return Decimal("100.00")
-    if "net 45" in t:
-        return Decimal("90.00")
-    if "net 30" in t:
-        return Decimal("80.00")
-    if "net 15" in t:
-        return Decimal("60.00")
-    if "advance" in t or "cod" in t or "prepaid" in t:
-        return Decimal("25.00")
-    return Decimal("65.00")
+    for needles, score in PAYMENT_TERMS_SCORE_RULES:
+        if any(needle in t for needle in needles):
+            return score
+    return PAYMENT_TERMS_DEFAULT_SCORE
 
 
 def score_and_rank_quotations(
@@ -151,14 +151,7 @@ def score_and_rank_quotations(
             avail_points = Decimal("0")
             for ln in lines:
                 status = str(ln.get("availability_status", "in_stock")).lower()
-                if status == "in_stock":
-                    avail_points += Decimal("100")
-                elif status == "limited":
-                    avail_points += Decimal("65")
-                elif status == "unknown":
-                    avail_points += Decimal("50")
-                else:
-                    avail_points += Decimal("20")
+                avail_points += AVAILABILITY_SCORE_TABLE.get(status, AVAILABILITY_DEFAULT_SCORE)
             availability_score = _q2(avail_points / Decimal(len(lines)))
         else:
             availability_score = Decimal("50.00")

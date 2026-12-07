@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.constants import TOKEN_TYPE_REFRESH
 from app.core.exceptions import UnauthorizedError
 from app.core.security import (
     create_access_token,
@@ -61,7 +62,7 @@ def authenticate_user(db: Session, email: str, password: str) -> TokenPayloadDTO
 
 
 def refresh_user_tokens(db: Session, refresh_token: str) -> TokenPayloadDTO:
-    claims = decode_token(refresh_token, expected_type="refresh")
+    claims = decode_token(refresh_token, expected_type=TOKEN_TYPE_REFRESH)
     try:
         user_id = UUID(str(claims["sub"]))
     except ValueError as exc:

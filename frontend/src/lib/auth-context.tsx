@@ -4,8 +4,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { useRouter } from "next/navigation";
 
 import {
-  AUTH_CLEARED_EVENT,
-  AUTH_REFRESHED_EVENT,
   clearAuthStorage,
   decodeTokenExpiryMs,
   getStoredOrgOverride,
@@ -18,6 +16,12 @@ import {
   setStoredToken,
 } from "@/lib/api-client";
 import { fetchMeRequest, loginRequest, logoutRequest } from "@/lib/api/auth";
+import {
+  APP_ROUTES,
+  AUTH_EVENTS,
+  MIN_PROACTIVE_REFRESH_DELAY_MS,
+} from "@/lib/constants";
+import { FRONTEND_ENV } from "@/lib/env";
 import type { TokenPayload, UserProfile } from "@/types/auth";
 
 interface AuthContextValue {
@@ -53,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      if ((!token || isTokenExpiringSoon(token, 15_000)) && refreshToken) {
+      if ((!token || isTokenExpiringSoon(token, FRONTEND_ENV.TOKEN_EXPIRE_SKEW_MS)) && refreshToken) {
         const refreshed = await refreshSessionSingleFlight();
         if (refreshed) {
           applyAuthenticatedUser(refreshed.user);
@@ -91,11 +95,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setSelectedOrgId(null);
     };
-    window.addEventListener(AUTH_REFRESHED_EVENT, handleRefreshed);
-    window.addEventListener(AUTH_CLEARED_EVENT, handleCleared);
+    window.addEventListener(AUTH_EVENTS.REFRESHED, handleRefreshed);
+    window.addEventListener(AUTH_EVENTS.CLEARED, handleCleared);
     return () => {
-      window.removeEventListener(AUTH_REFRESHED_EVENT, handleRefreshed);
-      window.removeEventListener(AUTH_CLEARED_EVENT, handleCleared);
+      window.removeEventListener(AUTH_EVENTS.REFRESHED, handleRefreshed);
+      window.removeEventListener(AUTH_EVENTS.CLEARED, handleCleared);
     };
   }, [applyAuthenticatedUser]);
 
@@ -109,8 +113,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const expMs = decodeTokenExpiryMs(token);
       if (expMs === null) return undefined;
 
-      // Refresh ~45s before a 10m access token expires so sessions stay seamless.
-      const delayMs = Math.max(5_000, expMs - Date.now() - 45_000);
+      const delayMs = Math.max(
+        MIN_PROACTIVE_REFRESH_DELAY_MS,
+        expMs - Date.now() - FRONTEND_ENV.TOKEN_REFRESH_BUFFER_MS
+      );
       return window.setTimeout(() => {
         void refreshSessionSingleFlight();
       }, delayMs);
@@ -120,7 +126,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
         const token = getStoredToken();
-        if (getStoredRefreshToken() && isTokenExpiringSoon(token, 60_000)) {
+        if (
+          getStoredRefreshToken() &&
+          isTokenExpiringSoon(token, FRONTEND_ENV.TOKEN_VISIBILITY_BUFFER_MS)
+        ) {
           void refreshSessionSingleFlight();
         }
       }
@@ -143,7 +152,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSelectedOrgId(null);
       }
       applyAuthenticatedUser(res.data.user);
-      router.push("/dashboard");
+      router.push(APP_ROUTES.DASHBOARD);
     },
     [applyAuthenticatedUser, router]
   );
@@ -157,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearAuthStorage();
     setSelectedOrgId(null);
     setUser(null);
-    router.push("/login");
+    router.push(APP_ROUTES.LOGIN);
   }, [router]);
 
   const setSuperAdminOrgOverride = useCallback((orgId: string | null) => {

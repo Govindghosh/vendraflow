@@ -5,6 +5,8 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.ai.gateway import LLMGateway
+from app.core.config import get_settings
+from app.core.constants import KB_LIST_PAGE_SIZE
 from app.core.exceptions import NotFoundError
 from app.models.knowledge_base import (
     KnowledgeChunk,
@@ -25,9 +27,12 @@ class ChunkDraft:
 
 
 def chunk_document_pages(
-    pages: list[tuple[int, str]], *, max_chars: int = 600, overlap: int = 80
+    pages: list[tuple[int, str]], *, max_chars: int | None = None, overlap: int | None = None
 ) -> list[ChunkDraft]:
     """Deterministically chunk pages with heading/section and page metadata."""
+    settings = get_settings()
+    resolved_max_chars = max_chars if max_chars is not None else settings.KB_CHUNK_SIZE
+    resolved_overlap = overlap if overlap is not None else settings.KB_CHUNK_OVERLAP
     drafts: list[ChunkDraft] = []
     idx = 0
     current_section = "General"
@@ -50,10 +55,10 @@ def chunk_document_pages(
                 current_section = heading_match.group(1).strip()[:200]
                 continue
 
-            if len(buffer) + len(line) + 1 > max_chars and buffer.strip():
+            if len(buffer) + len(line) + 1 > resolved_max_chars and buffer.strip():
                 drafts.append(ChunkDraft(idx, current_section, page_num, buffer.strip()))
                 idx += 1
-                tail = buffer.strip()[-overlap:] if overlap > 0 else ""
+                tail = buffer.strip()[-resolved_overlap:] if resolved_overlap > 0 else ""
                 buffer = f"{tail} {line}".strip()
             else:
                 buffer = f"{buffer}\n{line}".strip() if buffer else line
@@ -125,7 +130,10 @@ def list_knowledge_documents(
 ) -> tuple[list[KnowledgeDocument], int]:
     repo = KnowledgeRepository(db)
     return repo.list_paginated(
-        organization_id, page=1, page_size=100, allow_cross_tenant=allow_cross_tenant
+        organization_id,
+        page=1,
+        page_size=KB_LIST_PAGE_SIZE,
+        allow_cross_tenant=allow_cross_tenant,
     )
 
 

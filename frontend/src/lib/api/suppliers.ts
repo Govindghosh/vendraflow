@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { DEFAULT_PAGE_SIZES } from "@/lib/constants";
 import type {
   RiskLevel,
   SuppliedProductItem,
@@ -25,7 +26,7 @@ export async function listSuppliers(filters: SupplierListFilters = {}) {
   if (filters.payment_terms) params.set("payment_terms", filters.payment_terms);
   if (filters.risk_level) params.set("risk_level", filters.risk_level);
   params.set("page", String(filters.page ?? 1));
-  params.set("page_size", String(filters.page_size ?? 20));
+  params.set("page_size", String(filters.page_size ?? DEFAULT_PAGE_SIZES.SUPPLIERS));
   return apiFetch<Supplier[]>(`/suppliers?${params.toString()}`);
 }
 

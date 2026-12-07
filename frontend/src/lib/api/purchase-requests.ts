@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { DEFAULT_PAGE_SIZES } from "@/lib/constants";
 import type {
   PRPriority,
   PRStatus,
@@ -19,7 +20,7 @@ export async function listPurchaseRequests(filters: {
   if (filters.priority) params.set("priority", filters.priority);
   if (filters.q) params.set("q", filters.q);
   params.set("page", String(filters.page ?? 1));
-  params.set("page_size", String(filters.page_size ?? 25));
+  params.set("page_size", String(filters.page_size ?? DEFAULT_PAGE_SIZES.PURCHASE_REQUESTS));
   return apiFetch<PurchaseRequest[]>(`/purchase-requests?${params.toString()}`);
 }
 

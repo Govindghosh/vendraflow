@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { DEFAULT_PAGE_SIZES } from "@/lib/constants";
 import type { Organization, TeamUser } from "@/types/auth";
 import type { UserRole } from "@/types/api";
 
@@ -18,7 +19,7 @@ export async function createOrganization(payload: {
   });
 }
 
-export async function listUsers(page = 1, pageSize = 50) {
+export async function listUsers(page = 1, pageSize: number = DEFAULT_PAGE_SIZES.ADMIN_USERS) {
   return apiFetch<TeamUser[]>(`/users?page=${page}&page_size=${pageSize}`);
 }
 

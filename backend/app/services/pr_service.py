@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.constants import DEFAULT_PAGE_SIZE
 from app.core.exceptions import ForbiddenError, NotFoundError, StateTransitionError
 from app.models.purchase_request import (
     PRLineItem,
@@ -41,7 +42,7 @@ def list_purchase_requests(
     department: str | None = None,
     q: str | None = None,
     page: int = 1,
-    page_size: int = 20,
+    page_size: int = DEFAULT_PAGE_SIZE,
 ) -> tuple[list[PurchaseRequest], int]:
     repo = PurchaseRequestRepository(db)
     return repo.search_prs(

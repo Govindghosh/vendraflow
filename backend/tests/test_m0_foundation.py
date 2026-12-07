@@ -19,6 +19,17 @@ class SampleStructuredOutput(BaseModel):
     item_count: int
 
 
+def test_effective_database_url_normalizes_postgres_scheme():
+    neon_settings = Settings(
+        _env_file=None,
+        DATABASE_URL="postgresql://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require",
+    )
+    assert neon_settings.effective_database_url.startswith("postgresql+psycopg://")
+
+    heroku_settings = Settings(_env_file=None, DATABASE_URL="postgres://u:p@host/db")
+    assert heroku_settings.effective_database_url == "postgresql+psycopg://u:p@host/db"
+
+
 def test_health_endpoint(client):
     res = client.get("/api/v1/health")
     assert res.status_code == 200

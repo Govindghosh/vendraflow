@@ -11,6 +11,7 @@ import { Card, EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/com
 import { ApiClientError } from "@/lib/api-client";
 import { compareSuppliers, listSuppliers } from "@/lib/api/suppliers";
 import { useAuth } from "@/lib/auth-context";
+import { DEFAULT_PAGE_SIZES } from "@/lib/constants";
 import type { RiskLevel, Supplier, SupplierCompareResponse } from "@/types/supplier";
 
 export default function SuppliersPage() {
@@ -43,7 +44,7 @@ export default function SuppliersPage() {
         risk_level: riskFilter || undefined,
         min_rating: minRating || undefined,
         payment_terms: paymentTerms || undefined,
-        page_size: 50,
+        page_size: DEFAULT_PAGE_SIZES.SUPPLIERS_DIRECTORY,
       });
       setSuppliers(res.data);
       setTotal(res.meta.total ?? res.data.length);

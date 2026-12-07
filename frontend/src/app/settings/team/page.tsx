@@ -8,6 +8,7 @@ import { Card, EmptyState, ErrorBanner, StatusBadge, TableSkeleton } from "@/com
 import { ApiClientError } from "@/lib/api-client";
 import { createOrganization, createUser, listOrganizations, listUsers, updateUser } from "@/lib/api/admin";
 import { useAuth } from "@/lib/auth-context";
+import { FRONTEND_ENV } from "@/lib/env";
 import type { UserRole } from "@/types/api";
 import type { Organization, TeamUser } from "@/types/auth";
 
@@ -22,7 +23,9 @@ export default function TeamSettingsPage() {
 
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
-  const [invitePassword, setInvitePassword] = useState("VendraDemo!2026");
+  const [invitePassword, setInvitePassword] = useState(
+    FRONTEND_ENV.ENABLE_DEMO_LOGIN ? FRONTEND_ENV.DEMO_PASSWORD : ""
+  );
   const [inviteRole, setInviteRole] = useState<UserRole>("employee");
   const [inviteDept, setInviteDept] = useState("Procurement");
 

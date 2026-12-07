@@ -5,9 +5,8 @@ from dataclasses import dataclass
 from pypdf import PdfReader
 
 from app.core.config import get_settings
+from app.core.constants import ALLOWED_DOCUMENT_EXTENSIONS, BYTES_PER_MB
 from app.core.exceptions import AppError
-
-ALLOWED_EXTENSIONS = {"pdf", "txt", "md"}
 
 
 @dataclass(frozen=True)
@@ -22,7 +21,7 @@ class ParsedDocument:
 def parse_document_bytes(file_name: str, content_bytes: bytes) -> ParsedDocument:
     """Safely validate and extract text + page metadata from PDF, TXT, or Markdown uploads."""
     settings = get_settings()
-    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * BYTES_PER_MB
     if not content_bytes:
         raise AppError("VALIDATION_ERROR", "Uploaded file is empty.", status_code=422)
     if len(content_bytes) > max_bytes:
@@ -33,7 +32,7 @@ def parse_document_bytes(file_name: str, content_bytes: bytes) -> ParsedDocument
         )
 
     ext = file_name.rsplit(".", 1)[-1].lower() if "." in file_name else ""
-    if ext not in ALLOWED_EXTENSIONS:
+    if ext not in ALLOWED_DOCUMENT_EXTENSIONS:
         raise AppError(
             "VALIDATION_ERROR",
             "Unsupported file type. Allowed formats: PDF, TXT, Markdown (.md).",

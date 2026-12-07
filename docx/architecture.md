@@ -73,7 +73,7 @@ vendraflow/
 │   ├── alembic/                        # DB migrations
 │   ├── app/
 │   │   ├── main.py                     # FastAPI entrypoint & middleware
-│   │   ├── core/                       # Config, security/JWT, RBAC, logging, exceptions
+│   │   ├── core/                       # Config (env), centralized constants, security/JWT, RBAC, logging, exceptions
 │   │   ├── db/                         # Engine, Base, TenantRepository, session
 │   │   ├── models/                     # SQLAlchemy models (orgs, users, suppliers, PRs, quotes, KB, workflows, POs, AI logs)
 │   │   ├── schemas/                    # Pydantic DTOs (request, response, strict extraction schemas)
@@ -89,7 +89,7 @@ vendraflow/
 │   ├── src/
 │   │   ├── app/                        # Next.js App Router pages (/login, /dashboard, /purchase-requests, /suppliers, /knowledge-base, /workflows, /purchase-orders, /observability, /settings/team)
 │   │   ├── components/                 # Reusable UI primitives, layout shell, workflow stage viewer, HITL editor
-│   │   ├── lib/                        # Typed API client + interceptors, auth context, formatters
+│   │   ├── lib/                        # Typed API client + interceptors, env loader, centralized constants, auth context, formatters
 │   │   └── types/                      # Shared TypeScript interfaces matching backend DTOs
 │   ├── Dockerfile
 │   └── package.json
@@ -112,12 +112,14 @@ No real credentials are ever committed; `.env.example` documents all keys:
 
 | Env Key | Consumed By | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `backend/app/core/config.py`, `alembic` | Async/sync Postgres connection string (`postgresql+psycopg://...`) |
+| `DATABASE_URL` | `backend/app/core/config.py`, `db/session.py`, `alembic` | Postgres connection string (auto-normalizes `postgres://` and `postgresql://` to `postgresql+psycopg://`) |
+| `LOG_LEVEL` | `backend/app/main.py`, `logging.py` | Root JSON logger level (default `INFO`) |
 | `JWT_SECRET` | `backend/app/core/security.py` | HMAC signing key for short-lived access tokens |
 | `JWT_EXPIRES_IN` | `backend/app/core/config.py`, `security.py` | Access token TTL (`10m` default; parses `s`/`m`/`h`/`d`) |
 | `JWT_REFRESH_SECRET` | `backend/app/core/security.py` | Dedicated HMAC signing key for long-lived refresh tokens |
 | `JWT_REFRESH_EXPIRES_IN` | `backend/app/core/config.py`, `security.py` | Refresh token TTL (`7d` default) |
 | `JWT_ALGORITHM` | `backend/app/core/security.py` | Default `HS256` |
+| `BCRYPT_ROUNDS` | `backend/app/core/security.py` | Default `10` |
 | `AI_PROVIDER` | `backend/app/ai/gateway.py` | `gemini` or `mock` (deterministic offline test/eval mode) |
 | `GEMINI_API_KEY` | `backend/app/ai/gateway.py` | Google Gemini API key (optional when `AI_PROVIDER=mock`) |
 | `GEMINI_PRIMARY_MODEL` | `backend/app/ai/gateway.py` | Default `gemini-2.5-flash` |
@@ -125,8 +127,14 @@ No real credentials are ever committed; `.env.example` documents all keys:
 | `GEMINI_EMBEDDING_MODEL` | `backend/app/ai/gateway.py` | Default `text-embedding-004` (768-dim) |
 | `AI_REQUEST_TIMEOUT_SECONDS` | `backend/app/ai/gateway.py` | Default `30` |
 | `AI_MAX_RETRIES` | `backend/app/ai/gateway.py` | Default `3` |
-| `MAX_UPLOAD_SIZE_MB` | `backend/app/core/config.py` | Default `10` |
-| `NEXT_PUBLIC_API_URL` | `frontend/src/lib/api-client.ts` | Backend base URL (`http://localhost:8000/api/v1`) |
+| `AI_TEMPERATURE` | `backend/app/ai/gateway.py` | Default `0.1` |
+| `MAX_UPLOAD_SIZE_MB` | `backend/app/services/doc_parser.py` | Default `10` |
+| `KB_CHUNK_SIZE` / `KB_CHUNK_OVERLAP` | `backend/app/services/kb_service.py` | Default `600` / `80` characters |
+| `SEED_DEMO_PASSWORD` | `backend/app/seeds/demo_users.py` | Default seeded account password (`VendraDemo!2026`) |
+| `NEXT_PUBLIC_API_URL` | `frontend/src/lib/env.ts` | Backend base URL (`http://localhost:8000/api/v1`) |
+| `NEXT_PUBLIC_APP_NAME` / `NEXT_PUBLIC_APP_SHORT_CODE` | `frontend/src/lib/env.ts`, `AppShell.tsx` | Brand display name & icon badge (`VendraFlow` / `VF`) |
+| `NEXT_PUBLIC_TOKEN_EXPIRE_SKEW_SECONDS` / `_REFRESH_BUFFER_SECONDS` / `_VISIBILITY_BUFFER_SECONDS` | `frontend/src/lib/env.ts`, `api-client.ts`, `auth-context.tsx` | Client refresh timing buffers (`15s` / `45s` / `60s`) |
+| `NEXT_PUBLIC_ENABLE_DEMO_LOGIN` / `NEXT_PUBLIC_DEMO_PASSWORD` | `frontend/src/lib/env.ts`, `login/page.tsx` | Demo role switcher configuration |
 
 ---
 

@@ -3,6 +3,13 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.constants import (
+    DEFAULT_PAGE_SIZE,
+    SUPPLIER_COMPARE_WEIGHTS,
+    SUPPLIER_HISTORY_LIMIT,
+    SUPPLIER_RISK_DEFAULT_SCORE,
+    SUPPLIER_RISK_SCORE_TABLE,
+)
 from app.core.exceptions import AppError, NotFoundError
 from app.models.supplier import RiskLevel, Supplier
 from app.repositories.supplier_repo import SupplierRepository
@@ -29,7 +36,7 @@ def list_suppliers(
     risk_level: RiskLevel | None = None,
     is_active: bool | None = None,
     page: int = 1,
-    page_size: int = 20,
+    page_size: int = DEFAULT_PAGE_SIZE,
 ) -> tuple[list[Supplier], int]:
     repo = SupplierRepository(db)
     return repo.search_suppliers(
@@ -107,7 +114,7 @@ def get_supplier_detail(
             SupplierQuotation.supplier_id == supplier.id,
         )
         .order_by(SupplierQuotation.created_at.desc())
-        .limit(10)
+        .limit(SUPPLIER_HISTORY_LIMIT)
     )
     quotes = list(db.execute(q_stmt).scalars().all())
 
@@ -118,7 +125,7 @@ def get_supplier_detail(
             PurchaseOrder.supplier_id == supplier.id,
         )
         .order_by(PurchaseOrder.issued_at.desc())
-        .limit(10)
+        .limit(SUPPLIER_HISTORY_LIMIT)
     )
     pos = list(db.execute(po_stmt).scalars().all())
     total_spend = sum((Decimal(str(p.grand_total)) for p in pos), Decimal("0.00"))
@@ -214,9 +221,9 @@ def compare_suppliers_profiles(
         raise NotFoundError("At least 2 authorized suppliers are required for comparison.")
 
     risk_bonus_map = {
-        RiskLevel.LOW: Decimal("100"),
-        RiskLevel.MEDIUM: Decimal("65"),
-        RiskLevel.HIGH: Decimal("25"),
+        RiskLevel.LOW: SUPPLIER_RISK_SCORE_TABLE["low"],
+        RiskLevel.MEDIUM: SUPPLIER_RISK_SCORE_TABLE["medium"],
+        RiskLevel.HIGH: SUPPLIER_RISK_SCORE_TABLE["high"],
     }
     min_lead = min(s.default_lead_time_days for s in suppliers)
 
@@ -225,13 +232,13 @@ def compare_suppliers_profiles(
         rating_pct = (Decimal(str(s.quality_rating)) / Decimal("5")) * Decimal("100")
         delivery_pct = Decimal(str(s.delivery_performance_score))
         lead_pct = (Decimal(min_lead) / Decimal(max(1, s.default_lead_time_days))) * Decimal("100")
-        risk_pct = risk_bonus_map.get(s.risk_level, Decimal("50"))
+        risk_pct = risk_bonus_map.get(s.risk_level, SUPPLIER_RISK_DEFAULT_SCORE)
 
         composite = (
-            rating_pct * Decimal("0.35")
-            + delivery_pct * Decimal("0.35")
-            + lead_pct * Decimal("0.15")
-            + risk_pct * Decimal("0.15")
+            rating_pct * SUPPLIER_COMPARE_WEIGHTS["rating"]
+            + delivery_pct * SUPPLIER_COMPARE_WEIGHTS["delivery"]
+            + lead_pct * SUPPLIER_COMPARE_WEIGHTS["lead"]
+            + risk_pct * SUPPLIER_COMPARE_WEIGHTS["risk"]
         ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         scored.append((s, composite))
 

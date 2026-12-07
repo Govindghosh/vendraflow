@@ -5,18 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.core.constants import APP_VERSION, REQUEST_ID_HEADER
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_ctx
 
 
 def create_app() -> FastAPI:
     """Create and configure the VendraFlow FastAPI application."""
-    configure_logging()
     settings = get_settings()
+    configure_logging(settings.LOG_LEVEL)
 
     app = FastAPI(
         title=settings.PROJECT_NAME,
-        version="0.1.0",
+        version=APP_VERSION,
         openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
     )
 
@@ -30,11 +31,11 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def attach_request_id(request: Request, call_next):
-        rid = request.headers.get("X-Request-Id") or str(uuid4())
+        rid = request.headers.get(REQUEST_ID_HEADER) or str(uuid4())
         token = request_id_ctx.set(rid)
         try:
             response = await call_next(request)
-            response.headers["X-Request-Id"] = rid
+            response.headers[REQUEST_ID_HEADER] = rid
             return response
         finally:
             request_id_ctx.reset(token)

@@ -5,28 +5,11 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
+from app.core.constants import SENSITIVE_LOG_KEYS
+
 request_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 
-SENSITIVE_KEYS = frozenset(
-    {
-        "authorization",
-        "password",
-        "password_hash",
-        "secret",
-        "jwt_secret",
-        "jwt_secret_key",
-        "jwt_refresh_secret",
-        "api_key",
-        "gemini_api_key",
-        "token",
-        "access_token",
-        "refresh_token",
-        "raw_text",
-        "document_body",
-        "document_content",
-        "prompt_body",
-    }
-)
+SENSITIVE_KEYS = SENSITIVE_LOG_KEYS
 
 BEARER_RE = re.compile(r"Bearer\s+[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -67,9 +50,10 @@ class RedactingJsonFormatter(logging.Formatter):
         return json.dumps(payload, default=str)
 
 
-def configure_logging() -> None:
+def configure_logging(level_name: str = "INFO") -> None:
     root_logger = logging.getLogger()
-    root_logger.setLevel(logging.INFO)
+    level = getattr(logging, level_name.upper(), logging.INFO)
+    root_logger.setLevel(level)
     handler = logging.StreamHandler()
     handler.setFormatter(RedactingJsonFormatter())
     root_logger.handlers.clear()

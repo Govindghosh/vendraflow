@@ -3,6 +3,8 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, StatusBadge } from "@/components/ui";
+import { APP_ROUTES } from "@/lib/constants";
+import { FRONTEND_ENV } from "@/lib/env";
 
 export default function HomePage() {
   return (
@@ -13,7 +15,7 @@ export default function HomePage() {
             <div>
               <StatusBadge label="Platform Ready" tone="accent" />
               <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
-                VendraFlow AI Procurement Workspace
+                {FRONTEND_ENV.APP_NAME} AI Procurement Workspace
               </h1>
               <p className="mt-2 text-sm text-slate-600">
                 Multi-tenant procurement lifecycle with strict tenant isolation, hybrid RAG policy
@@ -26,14 +28,14 @@ export default function HomePage() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/login"
+              href={APP_ROUTES.LOGIN}
               className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
             >
               Sign In / Demo Role Switcher
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/dashboard"
+              href={APP_ROUTES.DASHBOARD}
               className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Executive Dashboard

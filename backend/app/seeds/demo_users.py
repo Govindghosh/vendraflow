@@ -3,12 +3,13 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models.organization import Organization
 from app.models.user import User, UserRole
 
-DEMO_PASSWORD = "VendraDemo!2026"
+DEMO_PASSWORD = get_settings().SEED_DEMO_PASSWORD
 
 
 @dataclass(frozen=True)

@@ -9,15 +9,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { StatusBadge } from "@/components/ui";
 import { listOrganizations } from "@/lib/api/admin";
 import { useAuth } from "@/lib/auth-context";
+import { APP_ROUTES, ROLE_LABELS } from "@/lib/constants";
 import type { Organization } from "@/types/auth";
-
-const ROLE_LABELS: Record<string, string> = {
-  super_admin: "Super Admin",
-  org_admin: "Org Admin",
-  procurement_manager: "Procurement Manager",
-  employee: "Employee",
-  approver: "Approver",
-};
 
 export function AuthenticatedShell({ children }: { children: React.ReactNode }) {
   const { user, loading, logout, selectedOrgId, setSuperAdminOrgOverride } = useAuth();
@@ -26,7 +19,7 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/login");
+      router.replace(APP_ROUTES.LOGIN);
     }
   }, [loading, user, router]);
 
@@ -81,7 +74,7 @@ export function AuthenticatedShell({ children }: { children: React.ReactNode }) 
       </div>
 
       <Link
-        href="/login"
+        href={APP_ROUTES.LOGIN}
         title="Switch Demo Role"
         className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
       >

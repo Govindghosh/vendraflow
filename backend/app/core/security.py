@@ -6,12 +6,14 @@ import bcrypt
 from jose import JWTError, jwt
 
 from app.core.config import get_settings
+from app.core.constants import TOKEN_TYPE_ACCESS, TOKEN_TYPE_REFRESH
 from app.core.exceptions import UnauthorizedError
 
 
 def hash_password(plain_password: str) -> str:
     """Hash a plain-text password using bcrypt."""
-    salt = bcrypt.gensalt(rounds=10)
+    settings = get_settings()
+    salt = bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)
     return bcrypt.hashpw(plain_password.encode("utf-8"), salt).decode("utf-8")
 
 
@@ -26,7 +28,7 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 def _get_signing_key(token_type: str) -> str:
     """Return distinct HMAC secrets for access vs refresh tokens."""
     settings = get_settings()
-    if token_type == "refresh":
+    if token_type == TOKEN_TYPE_REFRESH:
         return settings.effective_jwt_refresh_secret
     return settings.effective_jwt_secret
 
@@ -59,7 +61,7 @@ def create_access_token(user_id: UUID, organization_id: UUID, role: str) -> str:
         subject=user_id,
         organization_id=organization_id,
         role=role,
-        token_type="access",
+        token_type=TOKEN_TYPE_ACCESS,
         expires_delta=settings.access_token_ttl,
     )
 
@@ -70,12 +72,12 @@ def create_refresh_token(user_id: UUID, organization_id: UUID, role: str) -> str
         subject=user_id,
         organization_id=organization_id,
         role=role,
-        token_type="refresh",
+        token_type=TOKEN_TYPE_REFRESH,
         expires_delta=settings.refresh_token_ttl,
     )
 
 
-def decode_token(token: str, expected_type: str = "access") -> dict[str, Any]:
+def decode_token(token: str, expected_type: str = TOKEN_TYPE_ACCESS) -> dict[str, Any]:
     """Decode and validate JWT claims using the expected token type's signing secret."""
     settings = get_settings()
     try:

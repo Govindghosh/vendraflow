@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.constants import ADMIN_USER_PAGE_SIZE
 from app.core.exceptions import AppError, ForbiddenError, NotFoundError
 from app.core.security import hash_password
 from app.models.organization import Organization
@@ -72,7 +73,7 @@ def list_users(
     tenant_id: UUID | None,
     current_user: User,
     page: int = 1,
-    page_size: int = 50,
+    page_size: int = ADMIN_USER_PAGE_SIZE,
 ) -> tuple[list[User], int]:
     allow_global = current_user.role == UserRole.SUPER_ADMIN and tenant_id is None
     repo = TenantRepository(db, User)

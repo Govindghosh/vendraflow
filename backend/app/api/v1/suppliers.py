@@ -10,6 +10,7 @@ from app.api.deps import (
     get_required_tenant,
     require_roles,
 )
+from app.core.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE_LIMIT
 from app.core.logging import request_id_ctx
 from app.db.session import get_db
 from app.models.supplier import RiskLevel
@@ -40,7 +41,7 @@ def get_suppliers(
     risk_level: RiskLevel | None = Query(default=None),
     is_active: bool | None = Query(default=None),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
+    page_size: int = Query(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE_LIMIT),
     current_user: User = Depends(get_current_user),
     tenant_id: UUID | None = Depends(get_current_tenant),
     db: Session = Depends(get_db),
